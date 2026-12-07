@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frost Navy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{
+  --deep:#0A192F; --navy:#112240; --frost:#233554; --soft:#E6F1FF;
+  --ice:#A8DCFF; --ice-2:#6CBEFF; --ice-3:#3F8FE0;
+  --muted:rgba(230,241,255,.74); --err:#FFB4C0;
+  --font:'Inter','Vazirmatn',system-ui,sans-serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;min-height:100%}
+html[lang=fa]{--font:'Vazirmatn','Inter',system-ui,sans-serif}
+body{font-family:var(--font);color:var(--soft);background:var(--deep);min-height:100dvh;overflow-x:clip}
+.bg{position:fixed;inset:0;background:var(--deep) url("assets/Login.jpg") center 38%/cover no-repeat;z-index:-3}
+/* lighter veil than before: image stays clearly visible */
+.veil{position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(120% 90% at 50% 40%,rgba(10,25,47,.04),rgba(10,25,47,.34)),
+  linear-gradient(180deg,rgba(10,25,47,.16),rgba(17,34,64,.26))}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.top{position:fixed;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));left:auto;z-index:1000;transform:translateZ(0);will-change:transform}
+.lang{display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(10,25,47,.55);border:1px solid rgba(190,225,255,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.lang button{font:600 13px var(--font);color:var(--muted);background:none;border:0;padding:7px 14px;border-radius:999px;cursor:pointer;transition:background .3s,color .3s}
+.lang button:hover{color:#fff}
+.lang button[aria-pressed=true]{background:linear-gradient(135deg,var(--ice),var(--ice-2));color:var(--deep)}
+main{min-height:100dvh;display:grid;place-items:center;padding:72px 16px 32px}
+.card{position:relative;width:min(440px,100%);padding:34px 32px 28px;border-radius:28px;
+  background:linear-gradient(155deg,rgba(35,53,84,.30),rgba(10,25,47,.30));
+  border:1px solid rgba(190,225,255,.26);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 30px 70px -20px rgba(5,12,28,.55),0 0 60px -10px rgba(108,190,255,.28),inset 0 1px 0 rgba(255,255,255,.22)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.brand svg{width:38px;height:38px;flex:none;filter:drop-shadow(0 0 8px rgba(168,220,255,.6))}
+.brand b{font:700 24px var(--font);letter-spacing:.2px;color:#fff;text-shadow:0 1px 12px rgba(10,25,47,.5)}
+h1{margin:0 0 6px;font:700 26px/1.3 var(--font);color:#fff;text-shadow:0 1px 14px rgba(10,25,47,.55)}
+.sub{margin:0 0 22px;color:var(--muted);font-size:14.5px;line-height:1.7;text-shadow:0 1px 10px rgba(10,25,47,.55)}
+.tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;background:rgba(10,25,47,.38);border:1px solid rgba(190,225,255,.16);margin-bottom:22px}
+.tab{position:relative;z-index:1;font:600 14px var(--font);color:var(--muted);background:none;border:0;padding:10px;border-radius:10px;cursor:pointer;transition:color .3s}
+.tab:hover{color:#fff}.tab[aria-selected=true]{color:var(--deep)}
+.ind{position:absolute;top:4px;bottom:4px;inset-inline-start:4px;width:calc(50% - 4px);border-radius:10px;background:linear-gradient(135deg,var(--ice),var(--ice-2));box-shadow:0 4px 16px -4px rgba(108,190,255,.7)}
+.panels{position:relative;overflow:hidden;margin:0 -6px;padding:0 6px}
+form{display:grid;gap:16px}
+.field{display:grid;gap:7px}
+label{font-size:13px;font-weight:500;color:var(--soft);text-shadow:0 1px 8px rgba(10,25,47,.6)}
+.inp{position:relative}
+input[type=text],input[type=email],input[type=password]{width:100%;font:500 15px var(--font);color:#fff;padding:13px 14px;border-radius:13px;background:rgba(10,25,47,.40);border:1px solid rgba(190,225,255,.22);outline:0;transition:border-color .3s,box-shadow .3s,background .3s}
+input::placeholder{color:rgba(230,241,255,.45);transition:opacity .35s}
+.swap input::placeholder{opacity:0}
+input:hover{border-color:rgba(190,225,255,.4)}
+input:focus{border-color:var(--ice);background:rgba(10,25,47,.52);box-shadow:0 0 0 4px rgba(108,190,255,.2),0 0 22px -4px rgba(108,190,255,.5)}
+input[aria-invalid=true]{border-color:var(--err);box-shadow:0 0 0 3px rgba(255,180,192,.14)}
+input.has-eye{padding-inline-end:46px}
+.eye{position:absolute;inset-block:0;inset-inline-end:6px;margin:auto 0;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--muted);cursor:pointer;transition:color .25s,background .25s}
+.eye:hover{color:#fff;background:rgba(190,225,255,.12)}
+.eye svg{width:20px;height:20px}
+.err{min-height:0;font-size:12.5px;color:var(--err);text-shadow:0 1px 8px rgba(10,25,47,.7)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.check{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--muted);cursor:pointer;user-select:none}
+.check input{appearance:none;width:18px;height:18px;margin:0;border-radius:6px;border:1px solid rgba(190,225,255,.4);background:rgba(10,25,47,.4);display:grid;place-content:center;cursor:pointer;transition:.25s}
+.check input::after{content:"";width:9px;height:5px;border:2px solid var(--deep);border-top:0;border-inline-end:0;transform:rotate(-45deg) scale(0);transition:transform .2s;margin-top:-2px}
+.check input:checked{background:var(--ice);border-color:var(--ice)}.check input:checked::after{transform:rotate(-45deg) scale(1)}
+.check input:focus-visible{box-shadow:0 0 0 4px rgba(108,190,255,.3)}
+.link{font:500 13.5px var(--font);color:var(--ice);background:none;border:0;padding:2px;cursor:pointer;border-radius:6px;text-decoration:none;transition:color .2s,text-shadow .2s}
+.link:hover{color:#fff;text-shadow:0 0 12px rgba(168,220,255,.8)}
+.btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:4px;padding:14px;font:700 15.5px var(--font);color:var(--deep);border:0;border-radius:14px;cursor:pointer;background:linear-gradient(135deg,#C4E8FF,var(--ice-2) 55%,var(--ice-3));box-shadow:0 10px 26px -8px rgba(63,143,224,.8),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .2s,box-shadow .3s,filter .3s}
+.btn::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 14px 32px -8px rgba(108,190,255,.9)}
+.btn:hover::before{transform:translateX(120%)}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn[disabled]{cursor:progress;filter:saturate(.8) brightness(.95)}
+.spin{display:none;width:16px;height:16px;border-radius:50%;border:2px solid rgba(10,25,47,.3);border-top-color:var(--deep);animation:sp .7s linear infinite}
+.loading .spin{display:block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.status{min-height:20px;margin:14px 0 0;text-align:center;font-size:13.5px;color:var(--ice);text-shadow:0 1px 10px rgba(10,25,47,.7)}
+.status.bad{color:var(--err)}
+.foot{margin-top:6px;text-align:center;font-size:13.5px;color:var(--muted);text-shadow:0 1px 8px rgba(10,25,47,.6)}
+:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.ghost{position:absolute;pointer-events:none;z-index:50;margin:0;white-space:normal}
+[hidden]{display:none!important}
+
+/* ---------- plans ---------- */
+.plans{position:relative;width:min(1080px,100%);display:grid;gap:22px;justify-items:center}
+.ptop{text-align:center}
+.ptop h2{margin:0 0 10px;font:800 clamp(28px,4.8vw,48px)/1.3 var(--font);color:#fff;text-shadow:0 2px 24px rgba(10,25,47,.85),0 0 44px rgba(108,190,255,.35)}
+.ptop p{margin:0 auto;max-width:560px;font-size:clamp(15px,2vw,19px);line-height:1.9;color:#E6F1FF;text-shadow:0 1px 14px rgba(10,25,47,.9)}
+.frame{position:relative;width:100%;padding:28px;border-radius:30px;border:1px solid rgba(190,225,255,.3);
+  background:linear-gradient(160deg,rgba(35,53,84,.20),rgba(10,25,47,.18));
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 40px 80px -30px rgba(5,12,28,.55),0 0 70px -12px rgba(108,190,255,.35),inset 0 1px 0 rgba(255,255,255,.2)}
+.frame::before,.frame::after{content:"";position:absolute;inset-inline:18%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--ice-2),transparent);filter:blur(1px);opacity:.8}
+.frame::before{top:-1px}.frame::after{bottom:-1px}
+.stack{position:relative;width:100%}
+.plan{position:absolute;left:0;top:0;cursor:pointer;will-change:transform;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.face{position:absolute;inset:0;border-radius:24px;border:1px solid rgba(190,225,255,.36);background:linear-gradient(150deg,rgba(70,108,160,.62),rgba(20,42,78,.66));box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 18px 36px -20px rgba(5,12,28,.6)}
+.glow{position:absolute;inset:0;border-radius:24px;opacity:0;pointer-events:none;box-shadow:0 0 0 1.5px rgba(168,220,255,.9),0 0 42px 4px rgba(108,190,255,.6)}
+.dim{position:absolute;inset:0;border-radius:24px;background:rgba(8,20,40,.9);opacity:0;pointer-events:none;z-index:5}
+.cap{position:absolute;top:12px;inset-inline-start:24px;margin:0;font:500 11.5px var(--font);letter-spacing:.3px;color:var(--muted)}
+.head{position:absolute;inset:0 0 auto 0;height:var(--hh);display:flex;align-items:center;gap:16px;padding:10px 24px 0}
+.pn{flex:1;min-width:0}
+.pn b{display:block;font:700 clamp(21px,2.8vw,31px)/1.25 var(--font);color:#fff;text-shadow:0 1px 12px rgba(10,25,47,.5)}
+.pn small{display:block;margin-top:2px;font-size:14px;color:var(--muted)}
+.price{display:flex;align-items:baseline;gap:8px;color:var(--soft)}
+.price b{font:700 clamp(22px,3vw,34px) var(--font);color:#fff}.price i{font-style:normal;font-size:14px;color:var(--muted)}
+.pick{display:flex;align-items:center;gap:8px;font:600 14.5px var(--font);color:var(--soft);padding:10px 16px;border-radius:12px;cursor:pointer;background:rgba(10,25,47,.34);border:1px solid rgba(168,220,255,.55);transition:box-shadow .3s,background .3s,color .3s}
+.pick:hover{box-shadow:0 0 20px -2px rgba(108,190,255,.7);background:rgba(35,53,84,.5)}
+.pick svg{width:13px;height:13px;flex:none}[dir=ltr] .pick svg{transform:scaleX(-1)}
+.plan.sel .pick{background:linear-gradient(135deg,var(--ice),var(--ice-2));color:var(--deep);border-color:transparent}
+.det{position:absolute;inset:var(--hh) 0 0 0}
+.feats{position:absolute;inset:0 0 var(--pay) 0;margin:0;padding:0 24px;list-style:none;display:grid;align-content:center;gap:8px;font-size:14.5px;color:var(--soft)}
+.feats li::before{content:"✓";color:var(--ice);margin-inline-end:10px;font-weight:700}
+.pay{position:absolute;inset:auto 0 0 0;height:var(--pay);padding:12px 24px;border-top:1.5px dashed rgba(190,225,255,.38);display:flex;flex-direction:column;justify-content:center;gap:5px}
+.pay small{font-size:13px;color:var(--muted)}.pay .note{font-size:12.5px;line-height:1.6}
+.num{display:flex;align-items:center;gap:10px}
+.num span{font:700 clamp(19px,2.4vw,26px) 'Inter',sans-serif;letter-spacing:1.5px;color:#fff;unicode-bidi:isolate;white-space:nowrap}
+.copy{width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:9px;border:1px solid rgba(190,225,255,.3);background:rgba(10,25,47,.3);color:var(--muted);cursor:pointer;transition:.25s}
+.copy:hover{color:#fff;box-shadow:0 0 14px -2px rgba(108,190,255,.7)}.copy.done{background:var(--ice);color:var(--deep)}
+.copy svg{width:16px;height:16px}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}.pr .note{flex:1 1 170px}
+.tg{display:inline-flex;align-items:center;gap:7px;font:600 13px var(--font);color:var(--deep);background:linear-gradient(135deg,var(--ice),var(--ice-2));padding:7px 13px;border-radius:10px;text-decoration:none;white-space:nowrap;transition:box-shadow .3s,transform .2s}
+.tg svg{width:15px;height:15px}.tg:hover{box-shadow:0 0 20px -2px rgba(108,190,255,.8);transform:translateY(-1px)}
+.ptop .status{margin:0 0 10px}
+.confirmbar{display:grid;justify-items:center;gap:6px;width:100%}
+#confirm{max-width:360px}
+.btn[disabled]:not(.loading){cursor:not-allowed;opacity:.5;transform:none;box-shadow:none}
+@media (max-width:719px){
+  .frame{padding:14px;border-radius:24px}.cap{display:none}
+  .head{padding:8px 14px 0;gap:10px}
+  .price{flex-direction:column;align-items:flex-end;gap:0}.price b{font-size:19px}.price i{font-size:11px}
+  .pick{padding:6px 12px;font-size:13px;align-self:start}.pick svg{display:none}.pn b{font-size:19px}.pn small{font-size:12.5px}
+  .feats,.pay{padding-inline:16px}.feats{font-size:13.5px}.num span{font-size:19px;letter-spacing:1px}
+}
+@media (max-width:480px){.card{padding:28px 20px 22px;border-radius:24px}h1{font-size:23px}main{padding-top:68px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div><canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="top"><div class="lang" role="group" aria-label="Language">
+  <button type="button" data-lang="en" aria-pressed="true">EN</button>
+  <button type="button" data-lang="fa" aria-pressed="false">فارسی</button>
+</div></div>
+
+<main>
+<section class="card" id="card" aria-labelledby="ttl">
+  <h1 id="ttl" data-i18n="headline"></h1>
+  <p class="sub" data-i18n="subtitle"></p>
+
+  <div class="tabs" role="tablist">
+    <span class="ind" id="ind"></span>
+    <button class="tab" role="tab" id="tab-signin" aria-selected="true" aria-controls="p-signin" data-mode="signin" data-i18n="tabIn"></button>
+    <button class="tab" role="tab" id="tab-signup" aria-selected="false" aria-controls="p-signup" data-mode="signup" data-i18n="tabUp"></button>
+  </div>
+
+  <div class="panels" id="panels">
+    <form id="p-signin" role="tabpanel" aria-labelledby="tab-signin" novalidate data-form="signin">
+      <div class="field"><label for="si-id" data-i18n="idLabel"></label>
+        <div class="inp"><input id="si-id" name="identifier" type="text" autocomplete="username" data-ph="idPh"></div><div class="err" data-for="identifier"></div></div>
+      <div class="field"><label for="si-pw" data-i18n="pw"></label>
+        <div class="inp"><input class="has-eye" id="si-pw" name="password" type="password" autocomplete="current-password" data-ph="pwPh"><button type="button" class="eye" data-eye></button></div><div class="err" data-for="password"></div></div>
+      <div class="row"><label class="check"><input type="checkbox" name="remember"><span data-i18n="remember"></span></label>
+        <button type="button" class="link" id="forgot" data-i18n="forgot"></button></div>
+      <button class="btn" type="submit"><span class="spin"></span><span class="t" data-i18n="signin"></span></button>
+    </form>
+
+    <form id="p-signup" role="tabpanel" aria-labelledby="tab-signup" novalidate hidden data-form="signup">
+      <div class="field"><label for="su-name" data-i18n="name"></label>
+        <div class="inp"><input id="su-name" name="name" type="text" autocomplete="name" data-ph="namePh"></div><div class="err" data-for="name"></div></div>
+      <div class="field"><label for="su-email" data-i18n="email"></label>
+        <div class="inp"><input id="su-email" name="email" type="email" autocomplete="email" data-ph="idPh" dir="ltr" style="text-align:start"></div><div class="err" data-for="email"></div></div>
+      <div class="field"><label for="su-pw" data-i18n="pw"></label>
+        <div class="inp"><input class="has-eye" id="su-pw" name="password" type="password" autocomplete="new-password" data-ph="pwPh"><button type="button" class="eye" data-eye></button></div><div class="err" data-for="password"></div></div>
+      <div class="field"><label for="su-pw2" data-i18n="confirm"></label>
+        <div class="inp"><input class="has-eye" id="su-pw2" name="confirm" type="password" autocomplete="new-password" data-ph="pwPh"><button type="button" class="eye" data-eye></button></div><div class="err" data-for="confirm"></div></div>
+      <button class="btn" type="submit"><span class="spin"></span><span class="t" data-i18n="signup"></span></button>
+    </form>
+  </div>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <p class="foot"><span data-i18n="footQ"></span> <button type="button" class="link" id="swapMode"></button></p>
+</section>
+<section class="plans" id="plans" hidden aria-labelledby="ptitle">
+  <div class="ptop"><p class="status" id="pnotice" role="status" aria-live="polite"></p><h2 id="ptitle" data-i18n="plansTitle"></h2><p data-i18n="plansSub"></p></div>
+  <div class="frame"><div class="stack" id="stack" role="group" aria-labelledby="ptitle"></div></div>
+  <div class="confirmbar"><button class="btn" id="confirm" type="button" disabled><span class="t" data-i18n="confirm"></span></button>
+    <p class="status" id="pstatus" role="status" aria-live="polite" data-key="pickFirst"></p><button type="button" class="link" id="logout" data-i18n="logout"></button></div>
+</section>
+</main>
+
+<script>
+/* ---------- i18n ---------- */
+const T={
+en:{headline:"Welcome to Frost Navy",subtitle:"Your space for focus, learning, and productivity.",tabIn:"Sign In",tabUp:"Sign Up",
+ idLabel:"Email or username",idPh:"you@example.com",pw:"Password",pwPh:"••••••••",remember:"Remember me",forgot:"Forgot password?",
+ signin:"Sign In",name:"Full name",namePh:"Your full name",email:"Email",confirm:"Confirm password",signup:"Create Account",
+ show:"Show password",hide:"Hide password",loading:"Please wait…",
+ footIn:"New to Frost Navy?",footUp:"Already have an account?",goUp:"Create an account",goIn:"Sign in",
+ req:"This field is required.",nameBad:"Enter your full name (at least 2 characters).",emailBad:"Enter a valid email address.",
+ pwShort:"Use at least 8 characters.",match:"Passwords don’t match.",bad:"Email, username or password is incorrect.",
+ exists:"An account with this email already exists.",okIn:"Signed in. Welcome back!",okUp:"Account created. Welcome aboard!",
+ forgotNeed:"Enter your email or username first.",forgotOk:"If the account exists, a reset link is on its way."},
+fa:{headline:"به فراست‌نیوی خوش آمدید",subtitle:"فضای شما برای تمرکز، یادگیری و بهره‌وری.",tabIn:"ورود",tabUp:"ثبت‌نام",
+ idLabel:"ایمیل یا نام کاربری",idPh:"you@example.com",pw:"رمز عبور",pwPh:"••••••••",remember:"مرا به خاطر بسپار",forgot:"رمز عبور را فراموش کرده‌اید؟",
+ signin:"ورود",name:"نام و نام خانوادگی",namePh:"نام کامل شما",email:"ایمیل",confirm:"تکرار رمز عبور",signup:"ساخت حساب کاربری",
+ show:"نمایش رمز عبور",hide:"پنهان کردن رمز عبور",loading:"لطفاً صبر کنید…",
+ footIn:"تازه به فراست‌نیوی آمده‌اید؟",footUp:"قبلاً ثبت‌نام کرده‌اید؟",goUp:"ساخت حساب",goIn:"وارد شوید",
+ req:"این فیلد الزامی است.",nameBad:"نام کامل خود را وارد کنید (حداقل ۲ حرف).",emailBad:"یک ایمیل معتبر وارد کنید.",
+ pwShort:"رمز عبور باید حداقل ۸ نویسه باشد.",match:"رمزهای عبور یکسان نیستند.",bad:"ایمیل، نام کاربری یا رمز عبور درست نیست.",
+ exists:"حسابی با این ایمیل از قبل وجود دارد.",okIn:"وارد شدید. خوش برگشتید!",okUp:"حساب ساخته شد. خوش آمدید!",
+ forgotNeed:"ابتدا ایمیل یا نام کاربری را وارد کنید.",forgotOk:"اگر حساب وجود داشته باشد، پیوند بازیابی ارسال می‌شود."}
+};
+
+Object.assign(T.en,{plansTitle:"Find your true north",plansSub:"Choose a plan, and every tool plus VIP support stays with you all the way.",pLife:"Lifetime",pLifeS:"Permanent access",pQ:"3 Months",pQS:"3-month subscription",pM:"Monthly",pMS:"1-month subscription",
+ priceLife:"1,890,000",priceQ:"649,000",priceM:"249,000",toman:"Toman",select:"Select plan",selected:"Selected",
+ f1:"Full access to all tools",f2:"VIP and dedicated support",f3:"Continuous updates",cardLbl:"Card number for payment:",
+ payNote:"After paying, send the receipt photo on Telegram to @Erfan3di.",confirm:"Confirm selection",pickFirst:"Choose a plan to continue.",
+ tgBtn:"Send receipt on Telegram",okPlan:"Plan confirmed: {p}. Send your receipt to finish.",copy:"Copy card number"});
+Object.assign(T.fa,{plansTitle:"قطب‌نمای موفقیتت رو پیدا کن",plansSub:"یک پلن انتخاب کن؛ همه‌ی ابزارها و پشتیبانی VIP تا آخر مسیر همراهته.",pLife:"دائمی",pLifeS:"دسترسی دائمی",pQ:"سه ماهه",pQS:"اشتراک ۳ ماه",pM:"ماهانه",pMS:"اشتراک ۱ ماه",
+ priceLife:"۱,۸۹۰,۰۰۰",priceQ:"۶۴۹,۰۰۰",priceM:"۲۴۹,۰۰۰",toman:"تومان",select:"انتخاب پلن",selected:"انتخاب شد",
+ f1:"دسترسی کامل به تمام ابزارها",f2:"پشتیبانی VIP و اختصاصی",f3:"به‌روزرسانی‌های مداوم",cardLbl:"شماره کارت جهت واریز:",
+ payNote:"بعد از پرداخت، عکس رسید را در تلگرام به آیدی @Erfan3di ارسال کنید.",confirm:"تأیید انتخاب",pickFirst:"برای ادامه یک پلن انتخاب کنید.",
+ tgBtn:"ارسال رسید در تلگرام",okPlan:"پلن «{p}» ثبت شد. برای نهایی شدن، رسید را ارسال کنید.",copy:"کپی شماره کارت"});
+Object.assign(T.en,{idLabel:"Email",bad:"Email or password is incorrect.",emailBad:"Enter a valid email address.",forgotNeed:"Enter your email first.",
+ forgotOk:"If the account exists, a reset link is on its way.",unconfirmed:"Please confirm your email first. Check your inbox.",rate:"Too many attempts. Please wait a moment and try again.",
+ net:"Something went wrong. Check your connection and try again.",okUpConfirm:"Almost there! Confirm your email from the message we sent, then wait for admin approval.",
+ state_pending:"Your request is waiting for admin approval. Access opens as soon as it’s approved.",state_expired:"Your access period has ended. Choose a plan to continue.",
+ state_rejected:"Your request wasn’t approved. Message the admin on Telegram.",logout:"Sign out",newPw:"Enter a new password (at least 8 characters):",pwChanged:"Password updated."});
+Object.assign(T.fa,{idLabel:"ایمیل",bad:"ایمیل یا رمز عبور درست نیست.",emailBad:"یک ایمیل معتبر وارد کنید.",forgotNeed:"ابتدا ایمیل را وارد کنید.",
+ forgotOk:"اگر حساب وجود داشته باشد، پیوند بازیابی ارسال می‌شود.",unconfirmed:"ابتدا ایمیلتان را تأیید کنید. صندوق ورودی را ببینید.",rate:"تلاش‌های زیاد. کمی صبر کنید و دوباره امتحان کنید.",
+ net:"مشکلی پیش آمد. اینترنت را بررسی کنید و دوباره تلاش کنید.",okUpConfirm:"تقریباً تمام شد! ایمیلتان را از پیامی که فرستادیم تأیید کنید، سپس منتظر تأیید ادمین باشید.",
+ state_pending:"درخواست شما در انتظار تأیید ادمین است. بعد از تأیید، دسترسی باز می‌شود.",state_expired:"دوره‌ی دسترسی شما تمام شده. برای ادامه یک پلن انتخاب کنید.",
+ state_rejected:"درخواست شما تأیید نشد. در تلگرام به ادمین پیام بدهید.",logout:"خروج از حساب",newPw:"رمز عبور جدید را وارد کنید (حداقل ۸ نویسه):",pwChanged:"رمز عبور تغییر کرد."});
+/* The brand name stays "Frost Navy" in both languages */
+T.fa.headline="به Frost Navy خوش آمدید";T.fa.footIn="تازه به Frost Navy آمده‌اید؟";
+T.en.footIn="New to Frost Navy?";
+
+/* ---------- Supabase auth (same project/session as index.html) ---------- */
+const SB_URL="https://gmqttymxiaaqhfvvzxhe.supabase.co",SB_KEY="sb_publishable_tq5cNQcDJaJfl2pgfH6r6g_LbB0HVuM",EDGE=SB_URL+"/functions/v1/rapid-endpoint",APP_URL="index.html";
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const Auth=(()=>{
+  const here=()=>location.href.split("#")[0].split("?")[0];
+  const fail=e=>{const m=String(e&&e.message||"").toLowerCase();
+    if(m.includes("invalid login"))return{key:"bad"};
+    if(m.includes("not confirmed"))return{key:"unconfirmed"};
+    if(m.includes("rate limit")||m.includes("too many")||m.includes("seconds"))return{key:"rate"};
+    if(m.includes("already"))return{key:"exists"};
+    if(m.includes("password"))return{key:"pwShort"};
+    return{key:"net"}};
+  /* approved | pending | expired | rejected */
+  async function access(user){
+    const {data,error}=await sb.from("allowed_users").select("status,expires_at").eq("email",(user.email||"").toLowerCase()).maybeSingle();
+    if(error||!data)return"pending";
+    if(data.status==="approved")return(!data.expires_at||new Date(data.expires_at)>new Date())?"approved":"expired";
+    return data.status==="rejected"?"rejected":"pending";
+  }
+  const requestAccess=email=>fetch(EDGE,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},body:JSON.stringify({action:"request_access",email})}).catch(()=>{});
+  return{
+    async state(){try{
+      if(localStorage.getItem("fn_temp")==="1"&&!sessionStorage.getItem("fn_alive")){await sb.auth.signOut();localStorage.removeItem("fn_temp");return null}
+      const {data:{session}}=await sb.auth.getSession();return session?await access(session.user):null}catch(e){return null}},
+    async signIn({identifier,password,remember}){
+      const {data,error}=await sb.auth.signInWithPassword({email:identifier.trim().toLowerCase(),password});if(error)throw fail(error);
+      try{if(remember){localStorage.removeItem("fn_temp")}else{localStorage.setItem("fn_temp","1");sessionStorage.setItem("fn_alive","1")}}catch(e){}
+      const st=await access(data.user);if(st==="pending")requestAccess(data.user.email);return{state:st}},
+    async signUp({name,email,password}){
+      const e=email.trim().toLowerCase();
+      const {data,error}=await sb.auth.signUp({email:e,password,options:{data:{full_name:name.trim()},emailRedirectTo:here()}});if(error)throw fail(error);
+      await requestAccess(e);return{state:data.session?await access(data.user):null}},
+    async resetPassword(email){const {error}=await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(),{redirectTo:here()});if(error)throw fail(error)},
+    async signOut(){try{await sb.auth.signOut();localStorage.removeItem("fn_temp")}catch(e){}}
+  };
+})();
+
+/* ---------- state & helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+let lang="en",mode="signin",busy=false;
+try{const s=localStorage.getItem("frostnavy.lang");if(s&&T[s])lang=s}catch(e){}
+const t=k=>T[lang][k],isRtl=()=>lang==="fa";
+const card=$("#card"),panels=$("#panels"),status=$("#status"),plans=$("#plans");
+
+function applyLang(){
+  const h=document.documentElement;h.lang=lang;h.dir=isRtl()?"rtl":"ltr";
+  $$("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));
+  $$("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+  $$("[data-key]").forEach(e=>e.textContent=t(e.dataset.key).replace("{p}",e.dataset.arg?t(e.dataset.arg):""));
+  $$(".copy").forEach(b=>b.setAttribute("aria-label",t("copy")));
+  $$("[data-eye]").forEach(b=>{const shown=b.previousElementSibling.type==="text";b.setAttribute("aria-label",t(shown?"hide":"show"));});
+  $$(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+  renderFoot();gsap.set("#ind",{xPercent:mode==="signup"?(isRtl()?-100:100):0});
+}
+function renderFoot(){
+  $("[data-i18n=footQ]").textContent=t(mode==="signin"?"footIn":"footUp");
+  $("#swapMode").textContent=t(mode==="signin"?"goUp":"goIn");
+}
+function setMsg(el,key,bad){delete el.dataset.arg;el.dataset.key=key;el.textContent=t(key);if(bad!==undefined)el.classList.toggle("bad",bad)}
+function clearMsg(el){delete el.dataset.key;delete el.dataset.arg;el.textContent="";el.classList.remove("bad")}
+
+/* ---------- smooth language crossfade (GSAP) ---------- */
+function switchLang(next){
+  if(next===lang||busy&&false)return;
+  const root=plans.hidden?card:plans,cr=root.getBoundingClientRect(),ghosts=[];
+  $$("[data-i18n],[data-key]",root).forEach(el=>{
+    if(!el.offsetParent||!el.textContent.trim())return;
+    const r=el.getBoundingClientRect(),cs=getComputedStyle(el),g=document.createElement("div");
+    g.className="ghost";g.textContent=el.textContent;
+    Object.assign(g.style,{left:r.left-cr.left+"px",top:r.top-cr.top+"px",width:r.width+"px",
+      font:cs.font,color:cs.color,direction:cs.direction,textAlign:cs.textAlign,lineHeight:cs.lineHeight,
+      letterSpacing:cs.letterSpacing,textShadow:cs.textShadow});
+    root.appendChild(g);ghosts.push(g);
+  });
+  card.classList.add("swap");               // fade placeholders
+  lang=next;try{localStorage.setItem("frostnavy.lang",lang)}catch(e){}
+  applyLang();
+  const fresh=$$("[data-i18n],[data-key]",root).filter(e=>e.offsetParent);
+  gsap.fromTo(fresh,{opacity:0,filter:"blur(4px)"},{opacity:1,filter:"blur(0px)",duration:.9,ease:"sine.out",stagger:.025,clearProps:"opacity,filter"});
+  gsap.to(ghosts,{opacity:0,filter:"blur(3px)",duration:.7,ease:"sine.inOut",stagger:.02,onComplete:()=>{ghosts.forEach(g=>g.remove());card.classList.remove("swap")}});
+}
+$$(".lang button").forEach(b=>b.addEventListener("click",()=>switchLang(b.dataset.lang)));
+
+/* ---------- mode switch ---------- */
+function setMode(next){
+  if(next===mode)return;
+  const from=$(`[data-form=${mode}]`),to=$(`[data-form=${next}]`),h0=panels.offsetHeight;
+  mode=next;clearMsg(status);
+  $$(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.mode===mode));
+  gsap.to("#ind",{xPercent:mode==="signup"?(isRtl()?-100:100):0,duration:.5,ease:"power3.inOut"});
+  gsap.to(from,{opacity:0,y:-8,duration:.22,ease:"power1.in",onComplete:()=>{
+    from.hidden=true;to.hidden=false;gsap.set(from,{clearProps:"all"});
+    const h1=panels.offsetHeight;
+    gsap.fromTo(panels,{height:h0},{height:h1,duration:.45,ease:"power2.inOut",clearProps:"height"});
+    gsap.fromTo(to,{opacity:0,y:12},{opacity:1,y:0,duration:.45,ease:"power2.out",clearProps:"all"});
+    renderFoot();
+  }});
+}
+$$(".tab").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+$("#swapMode").addEventListener("click",()=>setMode(mode==="signin"?"signup":"signin"));
+
+/* ---------- show / hide password ---------- */
+$$("[data-eye]").forEach(b=>{
+  const eyeOn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const eyeOff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6.2A10 10 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.5 7.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/><path d="M9.9 10a3 3 0 0 0 4.1 4.1"/></svg>';
+  b.innerHTML=eyeOn;
+  b.addEventListener("click",()=>{const i=b.previousElementSibling,show=i.type==="password";
+    i.type=show?"text":"password";b.innerHTML=show?eyeOff:eyeOn;b.setAttribute("aria-label",t(show?"hide":"show"));i.focus();});
+});
+
+/* ---------- validation & submit ---------- */
+const rules={
+  signin:{identifier:v=>v.trim()?(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())?null:"emailBad"):"req",password:v=>v?null:"req"},
+  signup:{name:v=>v.trim().length>=2?null:(v.trim()?"nameBad":"req"),
+    email:v=>v.trim()?(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())?null:"emailBad"):"req",
+    password:v=>v?(v.length>=8?null:"pwShort"):"req",
+    confirm:(v,d)=>v?(v===d.password?null:"match"):"req"}
+};
+function validate(form,name){
+  const d=Object.fromEntries(new FormData(form)),r=rules[form.dataset.form];let ok=true;
+  (name?[name]:Object.keys(r)).forEach(n=>{
+    const k=r[n](d[n]||"",d),inp=form.elements[n],box=$(`[data-for=${n}]`,form);
+    if(k){ok=false;inp.setAttribute("aria-invalid","true");setMsg(box,k);gsap.fromTo(box,{opacity:0,y:-4},{opacity:1,y:0,duration:.3,clearProps:"all"})}
+    else{inp.removeAttribute("aria-invalid");clearMsg(box)}
+  });return ok;
+}
+$$("form").forEach(f=>{
+  f.addEventListener("focusout",e=>{if(e.target.name&&e.target.type!=="checkbox"&&e.target.value)validate(f,e.target.name)});
+  f.addEventListener("input",e=>{if(e.target.getAttribute("aria-invalid")){validate(f,e.target.name)}});
+  f.addEventListener("submit",async e=>{
+    e.preventDefault();if(busy)return;clearMsg(status);
+    if(!validate(f)){const bad=$("[aria-invalid=true]",f);bad&&bad.focus();return}
+    const btn=$(".btn",f),label=$(".t",btn),orig=label.dataset.i18n,d=Object.fromEntries(new FormData(f));
+    busy=true;btn.disabled=true;btn.classList.add("loading");label.dataset.i18n="loading";label.textContent=t("loading");
+    try{
+      const res=f.dataset.form==="signin"?await Auth.signIn(d):await Auth.signUp(d);
+      setMsg(status,f.dataset.form==="signin"?"okIn":(res.state?"okUp":"okUpConfirm"),false);
+      gsap.fromTo(status,{opacity:0,y:6},{opacity:1,y:0,duration:.5,clearProps:"all"});
+      if(res.state==="approved")setTimeout(()=>location.replace(APP_URL),700);
+      else if(res.state)setTimeout(()=>showPlans(res.state),1000);
+      gsap.fromTo(card,{boxShadow:"0 30px 70px -20px rgba(5,12,28,.55),0 0 90px 0 rgba(108,190,255,.7)"},{duration:1.2,clearProps:"boxShadow"});
+    }catch(err){
+      setMsg(status,err.key||"bad",true);
+      gsap.fromTo(card,{x:-8},{x:0,duration:.5,ease:"elastic.out(1,.3)",clearProps:"transform"});
+    }finally{busy=false;btn.disabled=false;btn.classList.remove("loading");label.dataset.i18n=orig;label.textContent=t(orig)}
+  });
+});
+$("#forgot").addEventListener("click",async()=>{
+  const i=$("#si-id");clearMsg(status);
+  if(!i.value.trim()){setMsg(status,"forgotNeed",true);i.focus();return}
+  try{await Auth.resetPassword(i.value);setMsg(status,"forgotOk",false)}catch(err){setMsg(status,err.key||"net",true)}
+});
+
+/* ---------- ambient frost particles ---------- */
+(()=>{
+  const c=$("#fx"),x=c.getContext("2d");let w,h,ps=[];
+  const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const size=()=>{const d=Math.min(devicePixelRatio||1,2);w=c.width=innerWidth*d;h=c.height=innerHeight*d;
+    ps=Array.from({length:Math.round(innerWidth/22)},()=>({x:Math.random()*w,y:Math.random()*h,r:(Math.random()*1.6+.5)*d,v:(Math.random()*.25+.08)*d,s:Math.random()*Math.PI*2,a:Math.random()*.4+.15}))};
+  size();addEventListener("resize",size);
+  const draw=()=>{if(!plans.hidden){x.clearRect(0,0,w,h);if(!reduce)setTimeout(()=>requestAnimationFrame(draw),400);return}x.clearRect(0,0,w,h);
+    ps.forEach(p=>{p.y+=p.v;p.s+=.004;p.x+=Math.sin(p.s)*.25;if(p.y>h+4){p.y=-4;p.x=Math.random()*w}
+      x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fillStyle=`rgba(210,238,255,${p.a})`;x.fill()});
+    if(!reduce)requestAnimationFrame(draw)};
+  draw();
+})();
+
+/* ---------- plans ---------- */
+const PLANS=[{id:"life",n:"pLife",s:"pLifeS",p:"priceLife"},{id:"q",n:"pQ",s:"pQS",p:"priceQ"},{id:"m",n:"pM",s:"pMS",p:"priceM"}];
+const CARD_NO="6219 8614 4753 4586";
+const stack=$("#stack"),confirmBtn=$("#confirm"),pstatus=$("#pstatus");
+stack.innerHTML=PLANS.map(p=>`<article class="plan" data-plan="${p.id}" role="button" tabindex="0" aria-pressed="false"><div class="glow"></div><div class="face"></div>
+ <p class="cap" dir="ltr">FROST NAVY - VIP SUBSCRIPTION PASS</p>
+ <div class="head"><div class="pn"><b data-i18n="${p.n}"></b><small data-i18n="${p.s}"></small></div>
+  <div class="price"><b data-i18n="${p.p}"></b><i data-i18n="toman"></i></div></div>
+ <div class="det"><ul class="feats"><li data-i18n="f1"></li><li data-i18n="f2"></li><li data-i18n="f3"></li></ul>
+  <div class="pay"><small data-i18n="cardLbl"></small>
+   <div class="num"><span dir="ltr">${CARD_NO}</span><button type="button" class="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg></button></div>
+   <div class="pr"><small class="note" data-i18n="payNote"></small><a class="tg" href="https://t.me/Erfan3di" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.3 2.6 10.6c-1.3.5-1.3 1.3-.2 1.6l4.8 1.5 1.9 5.8c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.7-.8L22.9 4.9c.3-1.3-.5-1.9-1.4-1.6zM9 13.5l9.4-5.9c.4-.3.8-.1.5.2l-7.8 7-.3 3.2z"/></svg><span data-i18n="tgBtn"></span></a></div></div></div>
+ <div class="dim"></div></article>`).join("");
+const els=$$(".plan"),byId=Object.fromEntries(els.map(e=>[e.dataset.plan,e])),nameKey=Object.fromEntries(PLANS.map(p=>[p.id,p.n]));
+let order=["life","q","m"],chosen=null,geo;   /* order: back → front */
+function measure(){
+  const W=stack.offsetWidth,wide=innerWidth>=720;
+  geo=wide?{cw:W*.64,ch:316,xs:[.02*W,.18*W,.34*W],ys:[8,112,216],hh:100,pay:124}
+          :{cw:W-36,ch:410,xs:[0,18,36],ys:[0,84,168],hh:80,pay:156};
+  stack.style.height=geo.ys[2]+geo.ch+"px";
+  stack.style.setProperty("--hh",geo.hh+"px");stack.style.setProperty("--pay",geo.pay+"px");
+  els.forEach(e=>{e.style.width=geo.cw+"px";e.style.height=geo.ch+"px"});
+}
+function render(anim){
+  order.forEach((id,i)=>{
+    const e=byId[id],front=i===2,sel=chosen===id,d=anim?.85:0;
+    e.style.zIndex=i+1;e.classList.toggle("sel",sel);
+    gsap.to(e,{x:geo.xs[i],y:geo.ys[i],scale:[.95,.975,1][i],duration:d,ease:"power3.inOut",overwrite:"auto"});
+    gsap.to($(".dim",e),{opacity:front?0:(chosen?[.5,.35][i]:[.2,.1][i]),duration:anim?.6:0});
+    gsap.to($$(".det,.cap",e),{autoAlpha:front?1:0,duration:anim?.45:0,delay:front&&anim?.4:0});
+    gsap.to($(".glow",e),{opacity:sel?1:0,duration:anim?.6:0});
+    e.setAttribute("aria-pressed",sel);
+  });
+}
+function choose(id){
+  if(chosen===id)return;
+  chosen=id;order=order.filter(x=>x!==id).concat(id);render(true);
+  confirmBtn.disabled=false;clearMsg(pstatus);
+}
+els.forEach(e=>{e.addEventListener("click",()=>choose(e.dataset.plan));e.addEventListener("keydown",ev=>{if(ev.target===e&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();choose(e.dataset.plan)}})});
+$$(".tg").forEach(a=>a.addEventListener("click",e=>e.stopPropagation()));
+$$(".copy").forEach(b=>b.addEventListener("click",async e=>{
+  e.stopPropagation();
+  try{await navigator.clipboard.writeText(CARD_NO)}catch(_){const ta=document.createElement("textarea");ta.value=CARD_NO;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove()}
+  b.classList.add("done");setTimeout(()=>b.classList.remove("done"),1400);
+}));
+confirmBtn.addEventListener("click",()=>{
+  if(!chosen)return;
+  setMsg(pstatus,"okPlan",false);pstatus.dataset.arg=nameKey[chosen];
+  pstatus.textContent=t("okPlan").replace("{p}",t(nameKey[chosen]));
+  gsap.fromTo(pstatus,{opacity:0,y:6},{opacity:1,y:0,duration:.5,clearProps:"all"});
+});
+function showPlans(state,instant){
+  const enter=()=>{
+    card.hidden=true;gsap.set(card,{clearProps:"all"});plans.hidden=false;
+    if(state)setMsg($("#pnotice"),"state_"+state,state==="rejected");
+    measure();render(false);
+    if(!instant){order.forEach((id,i)=>gsap.fromTo(byId[id],{y:geo.ys[i]+60},{y:geo.ys[i],duration:1,delay:i*.1,ease:"power3.out"}));scrollTo(0,0)}
+  };
+  if(instant)return enter();
+  gsap.to(card,{opacity:0,y:-16,scale:.98,duration:.55,ease:"power2.in",onComplete:enter});
+}
+$("#logout").addEventListener("click",async()=>{await Auth.signOut();location.replace(location.pathname)});
+addEventListener("resize",()=>{if(!plans.hidden){measure();render(false)}});
+
+/* ---------- init ---------- */
+applyLang();
+card.style.visibility="hidden";
+Auth.state().then(st=>{
+  if(st==="approved"){location.replace(APP_URL);return}
+  if(st){card.style.visibility="";showPlans(st,true);return}
+  card.style.visibility="";gsap.from(card,{opacity:0,y:18,duration:.9,ease:"power3.out",clearProps:"all"});
+  const q=new URLSearchParams(location.search).get("s");
+  if(q&&T[lang]["state_"+q])setMsg(status,"state_"+q,q==="rejected");
+});
+sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")setTimeout(async()=>{
+  const p=prompt(t("newPw"));if(!p)return;
+  if(p.length<8){setMsg(status,"pwShort",true);return}
+  const {error}=await sb.auth.updateUser({password:p});setMsg(status,error?"net":"pwChanged",!!error);
+},400)});
+</script>
+</body>
+</html>
