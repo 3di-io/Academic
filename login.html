@@ -231,12 +231,12 @@ Object.assign(T.fa,{plansTitle:"قطب‌نمای موفقیتت رو پیدا �
 Object.assign(T.en,{idLabel:"Email",bad:"Email or password is incorrect.",emailBad:"Enter a valid email address.",forgotNeed:"Enter your email first.",
  forgotOk:"If the account exists, a reset link is on its way.",unconfirmed:"Please confirm your email first. Check your inbox.",rate:"Too many attempts. Please wait a moment and try again.",
  net:"Something went wrong. Check your connection and try again.",okUpConfirm:"Almost there! Confirm your email from the message we sent, then wait for admin approval.",
- state_pending:"Your request is waiting for admin approval. Access opens as soon as it’s approved.",state_expired:"Your access period has ended. Choose a plan to continue.",
+ state_pending:"Your request is waiting for admin approval. Access opens as soon as it’s approved.",state_expired:"Your access period has ended. Choose a plan to continue.",state_approved:"Approved! Taking you in…",
  state_rejected:"Your request wasn’t approved. Message the admin on Telegram.",logout:"Sign out",newPw:"Enter a new password (at least 8 characters):",pwChanged:"Password updated."});
 Object.assign(T.fa,{idLabel:"ایمیل",bad:"ایمیل یا رمز عبور درست نیست.",emailBad:"یک ایمیل معتبر وارد کنید.",forgotNeed:"ابتدا ایمیل را وارد کنید.",
  forgotOk:"اگر حساب وجود داشته باشد، پیوند بازیابی ارسال می‌شود.",unconfirmed:"ابتدا ایمیلتان را تأیید کنید. صندوق ورودی را ببینید.",rate:"تلاش‌های زیاد. کمی صبر کنید و دوباره امتحان کنید.",
  net:"مشکلی پیش آمد. اینترنت را بررسی کنید و دوباره تلاش کنید.",okUpConfirm:"تقریباً تمام شد! ایمیلتان را از پیامی که فرستادیم تأیید کنید، سپس منتظر تأیید ادمین باشید.",
- state_pending:"درخواست شما در انتظار تأیید ادمین است. بعد از تأیید، دسترسی باز می‌شود.",state_expired:"دوره‌ی دسترسی شما تمام شده. برای ادامه یک پلن انتخاب کنید.",
+ state_pending:"درخواست شما در انتظار تأیید ادمین است. بعد از تأیید، دسترسی باز می‌شود.",state_expired:"دوره‌ی دسترسی شما تمام شده. برای ادامه یک پلن انتخاب کنید.",state_approved:"تأیید شد! در حال انتقال…",
  state_rejected:"درخواست شما تأیید نشد. در تلگرام به ادمین پیام بدهید.",logout:"خروج از حساب",newPw:"رمز عبور جدید را وارد کنید (حداقل ۸ نویسه):",pwChanged:"رمز عبور تغییر کرد."});
 /* The brand name stays "Frost Navy" in both languages */
 T.fa.headline="به Frost Navy خوش آمدید";T.fa.footIn="تازه به Frost Navy آمده‌اید؟";
@@ -461,7 +461,26 @@ confirmBtn.addEventListener("click",()=>{
   pstatus.textContent=t("okPlan").replace("{p}",t(nameKey[chosen]));
   gsap.fromTo(pstatus,{opacity:0,y:6},{opacity:1,y:0,duration:.5,clearProps:"all"});
 });
+/* ---------- auto-redirect after admin approval ---------- */
+let approvalTimer=null,approvalBusy=false;
+const onVis=()=>{if(!document.hidden)checkApproval()};
+function stopApprovalWatch(){clearInterval(approvalTimer);approvalTimer=null;document.removeEventListener("visibilitychange",onVis)}
+async function checkApproval(){
+  if(approvalBusy)return;approvalBusy=true;
+  try{
+    const st=await Auth.state();
+    if(st==="approved"){stopApprovalWatch();setMsg($("#pnotice"),"state_approved",false);setTimeout(()=>location.replace(APP_URL),800)}
+    else if(st==="rejected"){stopApprovalWatch();setMsg($("#pnotice"),"state_rejected",true)}
+  }finally{approvalBusy=false}
+}
+function watchApproval(state){
+  if(state!=="pending"&&state!=="expired")return;
+  if(approvalTimer)return;
+  approvalTimer=setInterval(checkApproval,5000);
+  document.addEventListener("visibilitychange",onVis);
+}
 function showPlans(state,instant){
+  watchApproval(state);
   const enter=()=>{
     card.hidden=true;gsap.set(card,{clearProps:"all"});plans.hidden=false;
     if(state)setMsg($("#pnotice"),"state_"+state,state==="rejected");
