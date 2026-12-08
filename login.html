@@ -267,7 +267,7 @@ const Auth=(()=>{
     return data.status==="rejected"?"rejected":"pending";
   }
   // تابع requestAccess حالا پارامتر plan را هم می‌گیرد
-  const requestAccess = (email, plan) => fetch(EDGE, {
+  const sendAccessRequest = (email, plan) => fetch(EDGE, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
     body: JSON.stringify({ action: 'request_access', email, plan })
@@ -279,7 +279,7 @@ const Auth=(()=>{
     async signIn({identifier,password,remember}){
       const {data,error}=await sb.auth.signInWithPassword({email:identifier.trim().toLowerCase(),password});if(error)throw fail(error);
       try{if(remember){localStorage.removeItem("fn_temp")}else{localStorage.setItem("fn_temp","1");sessionStorage.setItem("fn_alive","1")}}catch(e){}
-      const st=await access(data.user);if(st==="pending")requestAccess(data.user.email);return{state:st}},
+      const st=await access(data.user);if(st==="pending")sendAccessRequest(data.user.email);return{state:st}},
   async signUp({name,email,password}){
   const e=email.trim().toLowerCase();
   const {data,error}=await sb.auth.signUp({email:e,password,options:{data:{full_name:name.trim()},emailRedirectTo:here()}});if(error)throw fail(error);
@@ -489,7 +489,7 @@ confirmBtn.addEventListener("click", async () => {
 
    // 2. ارسال درخواست به تلگرام برای اطلاع ادمین (همراه با پلن)
   if (session) {
-    await Auth.requestAccess(session.user.email, chosen);
+    await Auth.sendAccessRequest(session.user.email, chosen);
   }
 
   // 3. نمایش پیام موفقیت
