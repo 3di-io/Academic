@@ -287,7 +287,8 @@ const Auth=(()=>{
   return{state:data.session?await access(data.user):null}
 },
     async resetPassword(email){const {error}=await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(),{redirectTo:here()});if(error)throw fail(error)},
-    async signOut(){try{sb.auth.signOut({scope:"local"}).catch(()=>{});Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)||k==="fn_temp").forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem("fn_alive")}catch(e){}}
+    async signOut(){try{sb.auth.signOut({scope:"local"}).catch(()=>{});Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)||k==="fn_temp").forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem("fn_alive")}catch(e){}},
+    sendAccessRequest, // <--- این خط اضافه شد
   };
 })();
 
