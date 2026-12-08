@@ -127,6 +127,12 @@ input.has-eye{padding-inline-end:46px}
 .tg{display:inline-flex;align-items:center;gap:7px;font:600 13px var(--font);color:var(--deep);background:linear-gradient(135deg,var(--ice),var(--ice-2));padding:7px 13px;border-radius:10px;text-decoration:none;white-space:nowrap;transition:box-shadow .3s,transform .2s}
 .tg svg{width:15px;height:15px}.tg:hover{box-shadow:0 0 20px -2px rgba(108,190,255,.8);transform:translateY(-1px)}
 .ptop .status{margin:0 0 10px}
+.badges{position:absolute;top:-12px;inset-inline-end:20px;display:flex;gap:6px;z-index:6;pointer-events:none}
+.badge{font:700 11.5px/1.5 var(--font);padding:2px 10px;border-radius:999px;white-space:nowrap}
+.discount-badge{background:linear-gradient(135deg,#8FD3FF,#4A9BEA);color:var(--deep);border:1px solid rgba(255,255,255,.35);box-shadow:0 0 14px -2px rgba(108,190,255,.75)}
+.best-badge{background:linear-gradient(135deg,#FFFFFF,#BFE6FF);color:var(--deep);border:1px solid rgba(255,255,255,.6);box-shadow:0 0 16px 0 rgba(190,230,255,.8)}
+.plan[data-plan="life"] .pn b{font-size:clamp(16px,2vw,22px)}
+@media (max-width:719px){.badges{top:-10px;inset-inline-end:14px}.badge{font-size:10.5px;padding:1px 8px}.plan[data-plan="life"] .pn b{font-size:15px}}
 .confirmbar{display:grid;justify-items:center;gap:6px;width:100%}
 #confirm{max-width:360px}
 .btn[disabled]:not(.loading){cursor:not-allowed;opacity:.5;transform:none;box-shadow:none}
@@ -218,13 +224,13 @@ fa:{headline:"به فراست‌نیوی خوش آمدید",subtitle:"فضای �
  forgotNeed:"ابتدا ایمیل یا نام کاربری را وارد کنید.",forgotOk:"اگر حساب وجود داشته باشد، پیوند بازیابی ارسال می‌شود."}
 };
 
-Object.assign(T.en,{plansTitle:"Find your true north",plansSub:"Choose a plan, and every tool plus VIP support stays with you all the way.",pLife:"Lifetime",pLifeS:"Permanent access",pQ:"3 Months",pQS:"3-month subscription",pM:"Monthly",pMS:"1-month subscription",
- priceLife:"1,890,000",priceQ:"649,000",priceM:"249,000",toman:"Toman",select:"Select plan",selected:"Selected",
+Object.assign(T.en,{plansTitle:"Find your true north",plansSub:"Choose a plan, and every tool plus VIP support stays with you all the way.",pLife:"1-Year Plan (First 50 Users)",pLifeS:"1-year subscription",p6M:"6 Months",p6MS:"6-month subscription",best:"★ Best Value",off16:"16% off",off33:"33% off",pQ:"3 Months",pQS:"3-month subscription",pM:"Monthly",pMS:"1-month subscription",
+ priceLife:"799,000",priceQ:"249,000",priceM:"99,000",price6M:"499,000",toman:"Toman",select:"Select plan",selected:"Selected",
  f1:"Full access to all tools",f2:"VIP and dedicated support",f3:"Continuous updates",cardLbl:"Card number for payment:",
  payNote:"After paying, send the receipt photo on Telegram to @Erfan3di.",confirm:"Confirm selection",pickFirst:"Choose a plan to continue.",
  tgBtn:"Send receipt on Telegram",okPlan:"Plan confirmed: {p}. Send your receipt to finish.",copy:"Copy card number"});
-Object.assign(T.fa,{plansTitle:"قطب‌نمای موفقیتت رو پیدا کن",plansSub:"یک پلن انتخاب کن؛ همه‌ی ابزارها و پشتیبانی VIP تا آخر مسیر همراهته.",pLife:"دائمی",pLifeS:"دسترسی دائمی",pQ:"سه ماهه",pQS:"اشتراک ۳ ماه",pM:"ماهانه",pMS:"اشتراک ۱ ماه",
- priceLife:"۱,۸۹۰,۰۰۰",priceQ:"۶۴۹,۰۰۰",priceM:"۲۴۹,۰۰۰",toman:"تومان",select:"انتخاب پلن",selected:"انتخاب شد",
+Object.assign(T.fa,{plansTitle:"قطب‌نمای موفقیتت رو پیدا کن",plansSub:"یک پلن انتخاب کن؛ همه‌ی ابزارها و پشتیبانی VIP تا آخر مسیر همراهته.",pLife:"اشتراک یک‌ساله (ویژه ۵۰ کاربر اول)",pLifeS:"اشتراک ۱ سال",p6M:"شش ماهه",p6MS:"اشتراک ۶ ماه",best:"★ بهترین ارزش",off16:"۱۶٪ تخفیف",off33:"۳۳٪ تخفیف",pQ:"سه ماهه",pQS:"اشتراک ۳ ماه",pM:"ماهانه",pMS:"اشتراک ۱ ماه",
+ priceLife:"۷۹۹,۰۰۰",priceQ:"۲۴۹,۰۰۰",priceM:"۹۹,۰۰۰",price6M:"۴۹۹,۰۰۰",toman:"تومان",select:"انتخاب پلن",selected:"انتخاب شد",
  f1:"دسترسی کامل به تمام ابزارها",f2:"پشتیبانی VIP و اختصاصی",f3:"به‌روزرسانی‌های مداوم",cardLbl:"شماره کارت جهت واریز:",
  payNote:"بعد از پرداخت، عکس رسید را در تلگرام به آیدی @Erfan3di ارسال کنید.",confirm:"تأیید انتخاب",pickFirst:"برای ادامه یک پلن انتخاب کنید.",
  tgBtn:"ارسال رسید در تلگرام",okPlan:"پلن «{p}» ثبت شد. برای نهایی شدن، رسید را ارسال کنید.",copy:"کپی شماره کارت"});
@@ -410,10 +416,18 @@ $("#forgot").addEventListener("click",async()=>{
 })();
 
 /* ---------- plans ---------- */
-const PLANS=[{id:"life",n:"pLife",s:"pLifeS",p:"priceLife"},{id:"q",n:"pQ",s:"pQS",p:"priceQ"},{id:"m",n:"pM",s:"pMS",p:"priceM"}];
+const PLANS=[
+  {id:"m",n:"pM",s:"pMS",p:"priceM",off:null},
+  {id:"q",n:"pQ",s:"pQS",p:"priceQ",off:"۱۶٪"},
+  {id:"6m",n:"p6M",s:"p6MS",p:"price6M",off:"۱۶٪"},
+  {id:"life",n:"pLife",s:"pLifeS",p:"priceLife",off:"۳۳٪",best:true}
+];
+const offKey=o=>"off"+o.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace("٪","");
+const badgesHTML=p=>(p.best||p.off)?`<div class="badges">${p.best?'<span class="badge best-badge" data-i18n="best"></span>':""}${p.off?`<span class="badge discount-badge" data-i18n="${offKey(p.off)}"></span>`:""}</div>`:"";
 const CARD_NO="6219 8614 4753 4586";
 const stack=$("#stack"),confirmBtn=$("#confirm"),pstatus=$("#pstatus");
 stack.innerHTML=PLANS.map(p=>`<article class="plan" data-plan="${p.id}" role="button" tabindex="0" aria-pressed="false"><div class="glow"></div><div class="face"></div>
+ ${badgesHTML(p)}
  <p class="cap" dir="ltr">FROST NAVY - VIP SUBSCRIPTION PASS</p>
  <div class="head"><div class="pn"><b data-i18n="${p.n}"></b><small data-i18n="${p.s}"></small></div>
   <div class="price"><b data-i18n="${p.p}"></b><i data-i18n="toman"></i></div></div>
@@ -423,21 +437,21 @@ stack.innerHTML=PLANS.map(p=>`<article class="plan" data-plan="${p.id}" role="bu
    <div class="pr"><small class="note" data-i18n="payNote"></small><a class="tg" href="https://t.me/Erfan3di" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.3 2.6 10.6c-1.3.5-1.3 1.3-.2 1.6l4.8 1.5 1.9 5.8c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.7-.8L22.9 4.9c.3-1.3-.5-1.9-1.4-1.6zM9 13.5l9.4-5.9c.4-.3.8-.1.5.2l-7.8 7-.3 3.2z"/></svg><span data-i18n="tgBtn"></span></a></div></div></div>
  <div class="dim"></div></article>`).join("");
 const els=$$(".plan"),byId=Object.fromEntries(els.map(e=>[e.dataset.plan,e])),nameKey=Object.fromEntries(PLANS.map(p=>[p.id,p.n]));
-let order=["life","q","m"],chosen=null,geo;   /* order: back → front */
+let order=PLANS.map(p=>p.id).reverse(),chosen=null,geo;   /* back → front: life, 6m, q, m — monthly in front, then 3m, 6m, year behind it */   /* order: back → front */
 function measure(){
   const W=stack.offsetWidth,wide=innerWidth>=720;
-  geo=wide?{cw:W*.64,ch:316,xs:[.02*W,.18*W,.34*W],ys:[8,112,216],hh:100,pay:124}
-          :{cw:W-36,ch:410,xs:[0,18,36],ys:[0,84,168],hh:80,pay:156};
-  stack.style.height=geo.ys[2]+geo.ch+"px";
+  geo=wide?{cw:W*.60,ch:316,xs:[.02*W,.14*W,.26*W,.38*W],ys:[8,108,208,308],hh:100,pay:124}
+          :{cw:W-36,ch:410,xs:[0,12,24,36],ys:[0,84,168,252],hh:80,pay:156};
+  stack.style.height=geo.ys[3]+geo.ch+"px";
   stack.style.setProperty("--hh",geo.hh+"px");stack.style.setProperty("--pay",geo.pay+"px");
   els.forEach(e=>{e.style.width=geo.cw+"px";e.style.height=geo.ch+"px"});
 }
 function render(anim){
   order.forEach((id,i)=>{
-    const e=byId[id],front=i===2,sel=chosen===id,d=anim?.85:0;
+    const e=byId[id],front=i===order.length-1,sel=chosen===id,d=anim?.85:0;
     e.style.zIndex=i+1;e.classList.toggle("sel",sel);
-    gsap.to(e,{x:geo.xs[i],y:geo.ys[i],scale:[.95,.975,1][i],duration:d,ease:"power3.inOut",overwrite:"auto"});
-    gsap.to($(".dim",e),{opacity:front?0:(chosen?[.5,.35][i]:[.2,.1][i]),duration:anim?.6:0});
+    gsap.to(e,{x:geo.xs[i],y:geo.ys[i],scale:[.93,.955,.975,1][i],duration:d,ease:"power3.inOut",overwrite:"auto"});
+    gsap.to($(".dim",e),{opacity:front?0:(chosen?[.55,.45,.35][i]:[.28,.18,.1][i]),duration:anim?.6:0});
     gsap.to($$(".det,.cap",e),{autoAlpha:front?1:0,duration:anim?.45:0,delay:front&&anim?.4:0});
     gsap.to($(".glow",e),{opacity:sel?1:0,duration:anim?.6:0});
     e.setAttribute("aria-pressed",sel);
