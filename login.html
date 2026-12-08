@@ -22,7 +22,6 @@ html,body{margin:0;min-height:100%}
 html[lang=fa]{--font:'Vazirmatn','Inter',system-ui,sans-serif}
 body{font-family:var(--font);color:var(--soft);background:var(--deep);min-height:100dvh;overflow-x:clip}
 .bg{position:fixed;inset:0;background:var(--deep) url("assets/Login.jpg") center 38%/cover no-repeat;z-index:-3}
-/* lighter veil than before: image stays clearly visible */
 .veil{position:fixed;inset:0;z-index:-2;background:
   radial-gradient(120% 90% at 50% 40%,rgba(10,25,47,.04),rgba(10,25,47,.34)),
   linear-gradient(180deg,rgba(10,25,47,.16),rgba(17,34,64,.26))}
@@ -267,7 +266,12 @@ const Auth=(()=>{
     if(data.status==="approved")return(!data.expires_at||new Date(data.expires_at)>new Date())?"approved":"expired";
     return data.status==="rejected"?"rejected":"pending";
   }
-  const requestAccess=email=>fetch(EDGE,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},body:JSON.stringify({action:"request_access",email})}).catch(()=>{});
+  // تابع requestAccess حالا پارامتر plan را هم می‌گیرد
+  const requestAccess = (email, plan) => fetch(EDGE, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
+    body: JSON.stringify({ action: 'request_access', email, plan })
+  }).catch(() => {});
   return{
     async state(){try{
       if(localStorage.getItem("fn_temp")==="1"&&!sessionStorage.getItem("fn_alive")){await sb.auth.signOut();localStorage.removeItem("fn_temp");return null}
@@ -469,11 +473,26 @@ $$(".copy").forEach(b=>b.addEventListener("click",async e=>{
   try{await navigator.clipboard.writeText(CARD_NO)}catch(_){const ta=document.createElement("textarea");ta.value=CARD_NO;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove()}
   b.classList.add("done");setTimeout(()=>b.classList.remove("done"),1400);
 }));
-confirmBtn.addEventListener("click",()=>{
-  if(!chosen)return;
-  setMsg(pstatus,"okPlan",false);pstatus.dataset.arg=nameKey[chosen];
-  pstatus.textContent=t("okPlan").replace("{p}",t(nameKey[chosen]));
-  gsap.fromTo(pstatus,{opacity:0,y:6},{opacity:1,y:0,duration:.5,clearProps:"all"});
+confirmBtn.addEventListener("click", async () => {
+  if (!chosen) return;
+  
+  // 1. ذخیره پلن در دیتابیس (اگر کاربر لاگین کرده باشد)
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) {
+    const email = session.user.email;
+    await sb.from('allowed_users')
+      .update({ plan: chosen })
+      .eq('email', email.toLowerCase());
+  }
+
+  // 2. ارسال درخواست به تلگرام برای اطلاع ادمین (همراه با پلن)
+  await Auth.requestAccess(session.user.email, chosen);
+
+  // 3. نمایش پیام موفقیت
+  setMsg(pstatus, "okPlan", false);
+  pstatus.dataset.arg = nameKey[chosen];
+  pstatus.textContent = t("okPlan").replace("{p}", t(nameKey[chosen]));
+  gsap.fromTo(pstatus, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .5, clearProps: "all" });
 });
 /* ---------- auto-redirect after admin approval ---------- */
 let approvalTimer=null,approvalBusy=false;
