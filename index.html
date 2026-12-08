@@ -4,24 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>دفترچه‌ی مطالعه · Frost Navy</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0a192f"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script>
-  (async function() {
-    // تنظیمات سوپابیس
-    const sb = supabase.createClient('https://gmqttymxiaaqhfvvzxhe.supabase.co', 'sb_publishable_tq5cNQcDJaJfl2pgfH6r6g_LbB0HVuM');
-    
-    // چک کردن نشست کاربر
-    const { data: { session } } = await sb.auth.getSession();
-    
-    if (!session) {
-      // اگر لاگین نبود، مخفی کن و بفرست به لاگین
-      document.documentElement.style.visibility = 'hidden';
-      window.location.href = 'login.html';
-    } else {
-      // اگر لاگین بود، صفحه را نمایان کن
-      document.documentElement.style.visibility = 'visible';
-    }
-  })();
-</script>
+<meta name="fn-auth" content="v3"><style>html.gate body{visibility:hidden}
+/* ===== Frost Navy Auth: logout + date (landing & workspace) ===== */
+.fn-out{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#e6f1ff;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;cursor:pointer;white-space:nowrap;flex:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .2s,border-color .2s}
+.fn-out:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45)}
+.fn-out svg{width:15px;height:15px;flex:none}
+.navbar .fn-out{direction:rtl}
+#ws .top .uactions{display:flex;gap:8px;align-items:center;margin-left:auto;min-width:0;flex:0 1 auto}
+#ws .top .uactions .chip{margin-left:0;max-width:46vw}
+@media(max-width:520px){.fn-out{width:34px;padding:0}.fn-out span{display:none}.navbar .fn-out{margin-inline-start:2px}#ws .top{gap:8px}#ws .top .brand-txt{font-size:.78rem!important;letter-spacing:.4px!important}#ws .top .uactions{gap:6px}#ws .top .uactions .chip{max-width:none}.navbar .nav-brand .brand-txt{font-size:.95rem!important;letter-spacing:.5px!important}.navbar .lang-btn{padding:8px 6px}}
+</style><script>(function(){try{if(!localStorage.getItem('sb-gmqttymxiaaqhfvvzxhe-auth-token')){document.documentElement.classList.add('gate');location.replace('login.html')}}catch(e){}})()</script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <style>
@@ -255,7 +247,7 @@ body.calm *{animation:none!important;transition-duration:.01s!important}
 <nav class="navbar container">
 <a href="#" class="nav-brand" aria-label="Frost Navy"><span class="logo" role="img"></span><span class="brand-txt">✦ FROST NAVY</span></a>
 <div class="nav-links"><a href="#" data-en="Home" data-fa="خانه">Home</a><a href="#about" data-en="About" data-fa="درباره">About</a><a href="#features" data-en="Features" data-fa="ویژگی‌ها">Features</a></div>
-<div style="display:flex;align-items:center;gap:10px"><span id="miniRing" role="button" aria-label="Goal"></span><button class="lang-btn" id="langBtn">FA</button></div>
+<div style="display:flex;align-items:center;gap:10px"><span id="miniRing" role="button" aria-label="Goal"></span><button class="lang-btn" id="langBtn">FA</button><button type="button" class="fn-out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span data-fa="خروج" data-en="Sign out">خروج</span></button></div>
 </nav>
 <div id="lp-body">
 <header class="hero container">
@@ -272,7 +264,7 @@ body.calm *{animation:none!important;transition-duration:.01s!important}
 <div class="container"><div class="newsletter"><div><h4 data-en="🔔 Telegram reminder" data-fa="🔔 یادآور تلگرامی">🔔 Telegram reminder</h4><p data-en="Pick a time (Tehran). A nightly summary and nudge will arrive in your Telegram." data-fa="یک ساعت (به وقت تهران) انتخاب کن تا خلاصه‌ی شبانه و یادآوری به تلگرامت برسد.">Pick a time.</p><p id="remMsg" role="status"></p></div><form class="reminder-form" id="remForm"><input class="field" type="time" id="remTime" value="22:00" required aria-label="Time"><label><input type="checkbox" id="remOn"><span data-en="Enabled" data-fa="فعال">Enabled</span></label><button class="btn-primary" id="remSave" data-en="Save" data-fa="ذخیره">Save</button></form></div>
 <section class="music about-box" id="music"><h2 data-en="🎧 Calm music" data-fa="🎧 موسیقی آرام">🎧 Calm music</h2><p class="sub" data-en="The first three are generated live in your browser. You can also add your own songs; they stay on this device only." data-fa="سه قطعه‌ی اول همان لحظه در مرورگر ساخته می‌شوند. آهنگ‌های خودت را هم می‌توانی اضافه کنی؛ فقط روی همین دستگاه می‌مانند.">Calm music</p><div class="p-ctrl"><button type="button" class="soft-btn" id="mPrev" aria-label="Previous">⏮</button><button type="button" class="btn-primary" id="mPlay" aria-label="Play or pause">▶</button><button type="button" class="soft-btn" id="mNext" aria-label="Next">⏭</button><span>🔊</span><input type="range" id="mVol" min="0" max="100" aria-label="Volume"><label class="soft-btn" style="margin:0;cursor:pointer"><span data-en="➕ Add my songs" data-fa="➕ افزودن آهنگ‌های من">➕ Add my songs</span><input type="file" id="mFile" accept="audio/*" multiple class="hide"></label></div><div class="tracks" id="trackList"></div></section></div>
 </div></div>
-<div id="workspace" class="hide"><div class="container" id="ws"><div class="top"><h1 class="ws-logo"><span class="logo" role="img" aria-label="Frost Navy"></span><span class="brand-txt">✦ FROST NAVY</span></h1><span style="display:flex;gap:8px;align-items:center"><button class="btn ghost sm" id="logoutBtn" type="button" data-fa="خروج" data-en="Sign out">خروج</button><span class="chip" id="today"></span></span></div><div class="wrap">
+<div id="workspace" class="hide"><div class="container" id="ws"><div class="top"><h1 class="ws-logo"><span class="logo" role="img" aria-label="Frost Navy"></span><span class="brand-txt">✦ FROST NAVY</span></h1><span class="uactions"><span class="chip" id="today"></span><button type="button" class="fn-out" id="logoutBtn" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span data-fa="خروج" data-en="Sign out">خروج</span></button></span></div><div class="wrap">
 
 <div id="app">
 
@@ -386,7 +378,12 @@ const LOGIN_URL = 'login.html';
   } catch (e) { console.error(e) }
   finally { if (!redirected) document.documentElement.classList.remove('gate'); }
 })();
-document.addEventListener('click', e => { if (e.target.closest('#logoutBtn') && sb) sb.auth.signOut().finally(() => { try { localStorage.removeItem('fn_temp') } catch (_) {} location.replace(LOGIN_URL); }); });
+document.addEventListener('click', e => {
+  if (!e.target.closest('.fn-out')) return;
+  try { sb && sb.auth.signOut({scope: 'local'}).catch(() => {}); } catch (_) {}
+  try { Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k) || k === 'fn_temp').forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('fn_alive'); } catch (_) {}
+  setTimeout(() => location.replace(LOGIN_URL), 150); // never wait for the network
+});
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const EN_=()=>(localStorage.getItem('lang')||'en')==='en',LOC=()=>EN_()?'en-US-u-ca-gregory':'fa-IR-u-ca-persian';
 const fa = n => Number(n).toLocaleString(EN_()?'en-US':'fa-IR', {maximumFractionDigits: 1});

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="fn-auth" content="v3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Frost Navy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -281,7 +281,7 @@ const Auth=(()=>{
       const {data,error}=await sb.auth.signUp({email:e,password,options:{data:{full_name:name.trim()},emailRedirectTo:here()}});if(error)throw fail(error);
       await requestAccess(e);return{state:data.session?await access(data.user):null}},
     async resetPassword(email){const {error}=await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(),{redirectTo:here()});if(error)throw fail(error)},
-    async signOut(){try{await sb.auth.signOut();localStorage.removeItem("fn_temp")}catch(e){}}
+    async signOut(){try{sb.auth.signOut({scope:"local"}).catch(()=>{});Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)||k==="fn_temp").forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem("fn_alive")}catch(e){}}
   };
 })();
 
