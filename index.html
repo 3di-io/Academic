@@ -228,6 +228,7 @@ body.calm *{animation:none!important;transition-duration:.01s!important}
 .rv-flakes{display:flex;flex-wrap:wrap;gap:10px}.rv-flakes span{width:46px;height:46px;display:grid;place-items:center;background:#ffffff12;border-radius:14px}
 @media(prefers-reduced-motion:reduce){#timer.run #clock{animation:none}}
 </style>
+<style>/* crossfade نرم هنگام تغییر زبان */::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:cubic-bezier(.4,0,.2,1)}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
 </head>
 <body>
 <nav id="bnav" aria-label="Main"><div class="pill"><div class="sc"><span class="ind"></span>
@@ -850,10 +851,26 @@ applyLang=function(l){_apply(l);renderGallery();renderLanding();paintPlayer();re
 $('#langBtn').onclick=()=>switchLang(currentLang==='en'?'fa':'en');
 /* ===== تعویض نرم زبان: بدون پرش به بالا ===== */
 let swBusy=false;
-function switchLang(l){if(swBusy)return;const g=window.gsap,parts=[...document.querySelectorAll('#lp-body,#workspace,.footer')],sy=scrollY;
-const doIt=()=>{applyLang(l);scrollTo(0,sy);requestAnimationFrame(()=>scrollTo(0,sy))};
-if(!g||matchMedia('(prefers-reduced-motion:reduce)').matches){doIt();return}
-swBusy=true;g.to(parts,{opacity:0,duration:.18,ease:'power1.in',overwrite:true,onComplete(){doIt();g.to(parts,{opacity:1,duration:.4,ease:'power1.out',clearProps:'opacity',onComplete(){swBusy=false}})}})}
+function switchLang(l){
+  if(swBusy)return;
+  const g=window.gsap,sy=scrollY,red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const doIt=()=>{applyLang(l);scrollTo(0,sy);requestAnimationFrame(()=>scrollTo(0,sy))};
+  if(red){doIt();return}
+  /* ۱) مرورگرهای جدید: crossfade واقعی بین عکس قدیم و جدید صفحه؛ بدون هیچ پرش یا فلیکر */
+  if(document.startViewTransition){
+    swBusy=true;
+    const vt=document.startViewTransition(()=>{doIt()});
+    vt.finished.catch(()=>{}).finally(()=>{swBusy=false});
+    return;
+  }
+  /* ۲) جایگزین: محو شدن نرم با تأخیر ظریف بین بخش‌ها */
+  const parts=[...document.querySelectorAll('#lp-body,#workspace,.footer')];
+  if(!g){doIt();return}
+  swBusy=true;
+  g.to(parts,{opacity:0,duration:.22,ease:'power1.in',stagger:.04,overwrite:true,onComplete(){
+    doIt();
+    g.fromTo(parts,{opacity:0},{opacity:1,duration:.55,ease:'power2.out',stagger:.07,clearProps:'opacity',onComplete(){swBusy=false}})}})
+}
 renderGallery();renderLanding();paintPlayer();loadMine();loadReminder();
 
 /* ===== GSAP: ظاهر شدن سریع محتوا با اسکرول ===== */

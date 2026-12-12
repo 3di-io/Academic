@@ -284,6 +284,7 @@ const Auth=(()=>{
   async signUp({name,email,password}){
   const e=email.trim().toLowerCase();
   const {data,error}=await sb.auth.signUp({email:e,password,options:{data:{full_name:name.trim()},emailRedirectTo:here()}});if(error)throw fail(error);
+  try{localStorage.setItem("fn_last_email",e)}catch(_){}
   return{state:data.session?await access(data.user):null}
 },
     async resetPassword(email){const {error}=await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(),{redirectTo:here()});if(error)throw fail(error)},
@@ -317,8 +318,11 @@ function setMsg(el,key,bad){delete el.dataset.arg;el.dataset.key=key;el.textCont
 function clearMsg(el){delete el.dataset.key;delete el.dataset.arg;el.textContent="";el.classList.remove("bad")}
 
 /* ---------- smooth language crossfade (GSAP) ---------- */
+let langGhosts=[];
 function switchLang(next){
-  if(next===lang||busy&&false)return;
+  if(next===lang)return;
+  /* اگر کاربر پشت‌سرهم زبان عوض کرد، شبح‌های قبلی را تمیز کن */
+  langGhosts.forEach(g=>{gsap.killTweensOf(g);g.remove()});langGhosts=[];
   const root=plans.hidden?card:plans,cr=root.getBoundingClientRect(),ghosts=[];
   $$("[data-i18n],[data-key]",root).forEach(el=>{
     if(!el.offsetParent||!el.textContent.trim())return;
@@ -329,12 +333,16 @@ function switchLang(next){
       letterSpacing:cs.letterSpacing,textShadow:cs.textShadow});
     root.appendChild(g);ghosts.push(g);
   });
-  card.classList.add("swap");               // fade placeholders
+  langGhosts=ghosts;
+  card.classList.add("swap");               // placeholderها نامرئی می‌شوند
   lang=next;try{localStorage.setItem("frostnavy.lang",lang)}catch(e){}
   applyLang();
+  /* در همان فریم: شبح‌ها متن قدیمی را نگه می‌دارند و متن جدید نامرئی است، پس پرش دیده نمی‌شود */
   const fresh=$$("[data-i18n],[data-key]",root).filter(e=>e.offsetParent);
-  gsap.fromTo(fresh,{opacity:0,filter:"blur(4px)"},{opacity:1,filter:"blur(0px)",duration:.9,ease:"sine.out",stagger:.025,clearProps:"opacity,filter"});
-  gsap.to(ghosts,{opacity:0,filter:"blur(3px)",duration:.7,ease:"sine.inOut",stagger:.02,onComplete:()=>{ghosts.forEach(g=>g.remove());card.classList.remove("swap")}});
+  gsap.killTweensOf(fresh);
+  gsap.fromTo(fresh,{opacity:0,filter:"blur(5px)"},{opacity:1,filter:"blur(0px)",duration:.85,delay:.14,ease:"power2.out",stagger:{each:.03,from:"start"},clearProps:"opacity,filter"});
+  gsap.to(ghosts,{opacity:0,filter:"blur(4px)",duration:.5,ease:"power1.in",stagger:{each:.02,from:"start"},onComplete:()=>{ghosts.forEach(g=>g.remove());if(langGhosts===ghosts)langGhosts=[]}});
+  gsap.delayedCall(.3,()=>card.classList.remove("swap"));   // placeholderها با transition خودشان آرام برمی‌گردند
 }
 $$(".lang button").forEach(b=>b.addEventListener("click",()=>switchLang(b.dataset.lang)));
 
@@ -481,9 +489,11 @@ confirmBtn.addEventListener("click", async () => {
   if (!chosen) return;
   
   const { data: { session } } = await sb.auth.getSession();
-  if (session) {
+  let email = session && session.user && session.user.email;
+  if (!email) { try { email = localStorage.getItem('fn_last_email'); } catch (_) {} }
+  if (email) {
     // ارسال درخواست به تلگرام برای اطلاع ادمین (همراه با پلن)
-    await Auth.sendAccessRequest(session.user.email, chosen);
+    await Auth.sendAccessRequest(String(email).trim().toLowerCase(), chosen);
   }
 
   setMsg(pstatus, "okPlan", false);
@@ -495,11 +505,20 @@ confirmBtn.addEventListener("click", async () => {
 let approvalTimer=null,approvalBusy=false;
 const onVis=()=>{if(!document.hidden)checkApproval()};
 function stopApprovalWatch(){clearInterval(approvalTimer);approvalTimer=null;document.removeEventListener("visibilitychange",onVis)}
+/* انتقال نرم به صفحه اصلی: محو شدن آرام و رفتن به بالا، بعد هدایت */
+let leaving=false;
+function goApp(){
+  if(leaving)return;leaving=true;
+  const go=()=>location.replace(APP_URL);
+  if(!window.gsap||matchMedia("(prefers-reduced-motion: reduce)").matches)return setTimeout(go,800);
+  document.body.style.pointerEvents="none";
+  gsap.to(document.body,{opacity:0,y:-20,filter:"blur(5px)",duration:1,delay:.5,ease:"power2.inOut",onComplete:go});
+}
 async function checkApproval(){
   if(approvalBusy)return;approvalBusy=true;
   try{
     const st=await Auth.state();
-    if(st==="approved"){stopApprovalWatch();setMsg($("#pnotice"),"state_approved",false);setTimeout(()=>location.replace(APP_URL),800)}
+    if(st==="approved"){stopApprovalWatch();setMsg($("#pnotice"),"state_approved",false);goApp()}
     else if(st==="rejected"){stopApprovalWatch();setMsg($("#pnotice"),"state_rejected",true)}
   }finally{approvalBusy=false}
 }
@@ -523,8 +542,20 @@ function showPlans(state,instant){
 $("#logout").addEventListener("click",async()=>{await Auth.signOut();location.replace(location.pathname)});
 addEventListener("resize",()=>{if(!plans.hidden){measure();render(false)}});
 
+/* ---------- inactivity report ---------- */
+async function checkInactivity(){
+  try{
+    await fetch(EDGE,{
+      method:"POST",
+      headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},
+      body:JSON.stringify({action:"check_inactivity"})
+    });
+  }catch(e){/* خطای شبکه نباید صفحه را خراب کند */}
+}
+
 /* ---------- init ---------- */
 applyLang();
+checkInactivity();
 card.style.visibility="hidden";
 Auth.state().then(st=>{
   if(st==="approved"){location.replace(APP_URL);return}
