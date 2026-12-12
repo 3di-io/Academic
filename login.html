@@ -266,7 +266,6 @@ const Auth=(()=>{
     if(data.status==="approved")return(!data.expires_at||new Date(data.expires_at)>new Date())?"approved":"expired";
     return data.status==="rejected"?"rejected":"pending";
   }
-  // تابع requestAccess حالا پارامتر plan را هم می‌گیرد
   const sendAccessRequest = (email, plan) => fetch(EDGE, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
@@ -279,16 +278,17 @@ const Auth=(()=>{
     async signIn({identifier,password,remember}){
       const {data,error}=await sb.auth.signInWithPassword({email:identifier.trim().toLowerCase(),password});if(error)throw fail(error);
       try{if(remember){localStorage.removeItem("fn_temp")}else{localStorage.setItem("fn_temp","1");sessionStorage.setItem("fn_alive","1")}}catch(e){}
-      const st=await access(data.user);if(st==="pending")sendAccessRequest(data.user.email);return{state:st}},
+      const st=await access(data.user);
+      /* خط فراخوانی requestAccess بدون پلن حذف شد تا پیام تکراری ارسال نشود */
+      return{state:st}},
   async signUp({name,email,password}){
   const e=email.trim().toLowerCase();
   const {data,error}=await sb.auth.signUp({email:e,password,options:{data:{full_name:name.trim()},emailRedirectTo:here()}});if(error)throw fail(error);
-  // await requestAccess(e); // <--- این خط حذف شد تا پیام زودهنگام ارسال نشه
   return{state:data.session?await access(data.user):null}
 },
     async resetPassword(email){const {error}=await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(),{redirectTo:here()});if(error)throw fail(error)},
     async signOut(){try{sb.auth.signOut({scope:"local"}).catch(()=>{});Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)||k==="fn_temp").forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem("fn_alive")}catch(e){}},
-    sendAccessRequest, // <--- این خط اضافه شد
+    sendAccessRequest,
   };
 })();
 
@@ -444,7 +444,7 @@ stack.innerHTML=PLANS.map(p=>`<article class="plan" data-plan="${p.id}" role="bu
    <div class="pr"><small class="note" data-i18n="payNote"></small><a class="tg" href="https://t.me/Erfan3di" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.3 2.6 10.6c-1.3.5-1.3 1.3-.2 1.6l4.8 1.5 1.9 5.8c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.7-.8L22.9 4.9c.3-1.3-.5-1.9-1.4-1.6zM9 13.5l9.4-5.9c.4-.3.8-.1.5.2l-7.8 7-.3 3.2z"/></svg><span data-i18n="tgBtn"></span></a></div></div></div>
  <div class="dim"></div></article>`).join("");
 const els=$$(".plan"),byId=Object.fromEntries(els.map(e=>[e.dataset.plan,e])),nameKey=Object.fromEntries(PLANS.map(p=>[p.id,p.n]));
-let order=PLANS.map(p=>p.id).reverse(),chosen=null,geo;   /* back → front: life, 6m, q, m — monthly in front, then 3m, 6m, year behind it */   /* order: back → front */
+let order=PLANS.map(p=>p.id).reverse(),chosen=null,geo;
 function measure(){
   const W=stack.offsetWidth,wide=innerWidth>=720;
   geo=wide?{cw:W*.60,ch:316,xs:[.02*W,.14*W,.26*W,.38*W],ys:[8,108,208,308],hh:100,pay:124}
@@ -476,24 +476,16 @@ $$(".copy").forEach(b=>b.addEventListener("click",async e=>{
   try{await navigator.clipboard.writeText(CARD_NO)}catch(_){const ta=document.createElement("textarea");ta.value=CARD_NO;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove()}
   b.classList.add("done");setTimeout(()=>b.classList.remove("done"),1400);
 }));
+
 confirmBtn.addEventListener("click", async () => {
   if (!chosen) return;
   
-  // 1. ذخیره پلن در دیتابیس (اگر کاربر لاگین کرده باشد)
   const { data: { session } } = await sb.auth.getSession();
   if (session) {
-    const email = session.user.email;
-    await sb.from('allowed_users')
-      .update({ plan: chosen })
-      .eq('email', email.toLowerCase());
-  }
-
-   // 2. ارسال درخواست به تلگرام برای اطلاع ادمین (همراه با پلن)
-  if (session) {
+    // ارسال درخواست به تلگرام برای اطلاع ادمین (همراه با پلن)
     await Auth.sendAccessRequest(session.user.email, chosen);
   }
 
-  // 3. نمایش پیام موفقیت
   setMsg(pstatus, "okPlan", false);
   pstatus.dataset.arg = nameKey[chosen];
   pstatus.textContent = t("okPlan").replace("{p}", t(nameKey[chosen]));
