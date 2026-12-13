@@ -262,6 +262,7 @@ body.calm *{animation:none!important;transition-duration:.01s!important}
 <section class="features-grid container" id="features" aria-live="polite"></section>
 <section class="split-section container" id="about"><div class="split-content about-box"><div class="subtitle" data-en="About" data-fa="درباره">About</div><h2 data-en="Why I <span>built this</span>" data-fa="چرا این سایت را <span>ساختم</span>">Why I <span>built this</span></h2><p style="margin:0" data-en="I wanted a quiet place where I can see my effort: what I studied today, what needs review, and how far I have come. Not to compare myself with others, just to be a little more consistent than yesterday." data-fa="می‌خواستم جایی آرام داشته باشم که تلاشم را ببینم: امروز چه خواندم، چه چیزی مرور می‌خواهد و تا اینجا چقدر راه آمده‌ام. نه برای مقایسه با دیگران، فقط برای اینکه کمی پیوسته‌تر از دیروز باشم.">I wanted a quiet place where I can see my effort.</p></div><div class="about-box"><div class="subtitle" data-en="My study journey" data-fa="مسیر مطالعه‌ی من">My study journey</div><ol class="timeline" id="timeline"></ol></div></section>
 <section class="gallery-section container"><div class="gallery-subtitle" data-en="Gallery" data-fa="گالری">Gallery</div><h2 data-en="Every picture, one idea" data-fa="هر تصویر، یک مفهوم">Every picture, one idea</h2><div class="gallery-grid" id="gallery"></div></section>
+<div class="container"><div class="newsletter" id="tgCard"><div><h4 data-en="🤖 Connect Telegram" data-fa="🤖 اتصال تلگرام">🤖 Connect Telegram</h4><p data-en="Link your own Telegram chat to get your personal study reports from our bot." data-fa="چت تلگرامِ خودت را وصل کن تا گزارش‌های شخصی مطالعه‌ات را از ربات بگیری.">Link your own Telegram chat.</p><p id="tgMsg" role="status"></p></div><div class="reminder-form"><button type="button" class="btn-primary" id="tgConnect" data-en="Connect" data-fa="اتصال">Connect</button><button type="button" class="soft-btn hide" id="tgUnlink" data-en="Disconnect" data-fa="قطع اتصال">Disconnect</button></div></div></div>
 <div class="container"><div class="newsletter"><div><h4 data-en="🔔 Telegram reminder" data-fa="🔔 یادآور تلگرامی">🔔 Telegram reminder</h4><p data-en="Pick a time (Tehran). A nightly summary and nudge will arrive in your Telegram." data-fa="یک ساعت (به وقت تهران) انتخاب کن تا خلاصه‌ی شبانه و یادآوری به تلگرامت برسد.">Pick a time.</p><p id="remMsg" role="status"></p></div><form class="reminder-form" id="remForm"><input class="field" type="time" id="remTime" value="22:00" required aria-label="Time"><label><input type="checkbox" id="remOn"><span data-en="Enabled" data-fa="فعال">Enabled</span></label><button class="btn-primary" id="remSave" data-en="Save" data-fa="ذخیره">Save</button></form></div>
 <section class="music about-box" id="music"><h2 data-en="🎧 Calm music" data-fa="🎧 موسیقی آرام">🎧 Calm music</h2><p class="sub" data-en="The first three are generated live in your browser. You can also add your own songs; they stay on this device only." data-fa="سه قطعه‌ی اول همان لحظه در مرورگر ساخته می‌شوند. آهنگ‌های خودت را هم می‌توانی اضافه کنی؛ فقط روی همین دستگاه می‌مانند.">Calm music</p><div class="p-ctrl"><button type="button" class="soft-btn" id="mPrev" aria-label="Previous">⏮</button><button type="button" class="btn-primary" id="mPlay" aria-label="Play or pause">▶</button><button type="button" class="soft-btn" id="mNext" aria-label="Next">⏭</button><span>🔊</span><input type="range" id="mVol" min="0" max="100" aria-label="Volume"><label class="soft-btn" style="margin:0;cursor:pointer"><span data-en="➕ Add my songs" data-fa="➕ افزودن آهنگ‌های من">➕ Add my songs</span><input type="file" id="mFile" accept="audio/*" multiple class="hide"></label></div><div class="tracks" id="trackList"></div></section></div>
 </div></div>
@@ -371,11 +372,12 @@ const LOGIN_URL = 'login.html';
     if (localStorage.getItem('fn_temp') === '1' && !sessionStorage.getItem('fn_alive')) { redirected = true; await sb.auth.signOut(); localStorage.removeItem('fn_temp'); return toLogin(); }
     const {data: {session}} = await sb.auth.getSession();
     if (!session) { redirected = true; return toLogin(); }
-    window.UID = session.user.id;
+    window.UID = session.user.id; window.dispatchEvent(new Event('fn-auth'));
     const {data: row} = await sb.from('allowed_users').select('status,expires_at').eq('email', (session.user.email || '').toLowerCase()).maybeSingle();
     const ok = row && row.status === 'approved' && (!row.expires_at || new Date(row.expires_at) > new Date());
     if (!ok) { redirected = true; return toLogin(!row ? 'pending' : row.status === 'approved' ? 'expired' : row.status); }
     window.ACCESS_EXPIRES = row.expires_at;
+    try { sb.rpc('touch_activity').then(() => {}, () => {}); } catch (_) {}
   } catch (e) { console.error(e) }
   finally { if (!redirected) document.documentElement.classList.remove('gate'); }
 })();
@@ -605,24 +607,29 @@ $('#clearPlans').onclick=async()=>{if(sb){await sb.from('study_plans').delete().
 $('#copyWeekly').onclick=()=>{navigator.clipboard?.writeText(trT(window._weeklyText||'')).then(()=>toast('گزارش کپی شد')).catch(()=>toast('کپی خودکار در این مرورگر در دسترس نیست'))}; $('#startTimer').onclick=timerStart; $('#pauseTimer').onclick=timerPause; $('#resetTimer').onclick=timerReset; $('#stopTimer').onclick=timerStop; updateClock();
 
 /* پیام تلگرام */
-async function notify(body) {
-  if (!sb) return false;
+/* ارتباط با Edge Function با توکن خودِ کاربر (نه کلید publishable) */
+async function edgeCall(body) {
+  if (!sb) return null;
   try {
-    const res = await fetch('https://gmqttymxiaaqhfvvzxhe.supabase.co/functions/v1/rapid-endpoint', {
+    const {data: {session}} = await sb.auth.getSession();
+    if (!session) return null;
+    const res = await fetch(EDGE_FUNCTION_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'apikey': CFG.key,
-        'Authorization': `Bearer ${CFG.key}`
+        'Authorization': `Bearer ${session.access_token}`
       },
       body: JSON.stringify(body)
     });
-    return res.ok;
+    const json = await res.json().catch(() => null);
+    return res.ok ? (json || {ok: true}) : null;
   } catch (e) {
-    console.error('Telegram notify exception:', e);
-    return false;
+    console.error('Edge call failed:', e);
+    return null;
   }
 }
+async function notify(body) { return !!(await edgeCall(body)); }
 
 /* ===== v3: تم، خروجی، پومودورو، ابزارها ===== */
 const dl=(n,t,ty)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:ty+';charset=utf-8'}));a.download=n;a.click()};
@@ -787,8 +794,46 @@ const _tools=renderTools;renderTools=function(){_tools();liveStats();renderFoot(
 let remState='';
 const remText={ok:['',''],saved:['✅ ذخیره شد.','✅ Saved.'],missing:['بک‌اند یادآور هنوز راه‌اندازی نشده یا در دسترس نیست.','The reminder backend is not set up or unreachable.'],fail:['ذخیره نشد.','Not saved.']};
 const remShow=k=>{remState=k;$('#remMsg').textContent=k?L(...remText[k]):''};
-async function loadReminder(){if(!sb){$('#remSave').disabled=true;return remShow('missing')}const {data,error}=await sb.from('study_reminder').select('enabled,remind_time').eq('id',1).maybeSingle();if(error||!data){$('#remSave').disabled=true;return remShow('missing')}$('#remOn').checked=data.enabled;$('#remTime').value=data.remind_time.slice(0,5)}
-$('#remForm').onsubmit=async e=>{e.preventDefault();if(!sb)return;const {data,error}=await sb.from('study_reminder').update({enabled:$('#remOn').checked,remind_time:$('#remTime').value}).eq('id',1).select('id');remShow(error||!data?.length?'fail':'saved')};
+const whenUser=()=>window.UID?Promise.resolve():new Promise(r=>addEventListener('fn-auth',r,{once:true}));
+async function loadReminder(){
+  if(!sb){$('#remSave').disabled=true;return remShow('missing')}
+  await whenUser();
+  const {data,error}=await sb.from('study_reminder').select('enabled,remind_time').eq('user_id',window.UID).maybeSingle();
+  if(error){$('#remSave').disabled=true;return remShow('missing')}
+  if(data){$('#remOn').checked=data.enabled;$('#remTime').value=data.remind_time.slice(0,5)}
+  tgRender();
+}
+$('#remForm').onsubmit=async e=>{e.preventDefault();if(!sb||!window.UID)return;const {data,error}=await sb.from('study_reminder').upsert({user_id:window.UID,enabled:$('#remOn').checked,remind_time:$('#remTime').value},{onConflict:'user_id'}).select('id');remShow(error||!data?.length?'fail':'saved')};
+
+/* ===== اتصال تلگرام: گزارش شخصی هر کاربر در چت خودش ===== */
+let tgPoll=null;
+const tgText={on:['✅ متصل است؛ گزارش‌هایت در چت شخصی خودت می‌آید.','✅ Connected. Your reports arrive in your own chat.'],off:['هنوز متصل نیستی. «اتصال» را بزن و در تلگرام Start را بزن.','Not connected. Tap Connect, then press Start in Telegram.'],wait:['منتظر Start در تلگرام… (تا ۲ دقیقه)','Waiting for Start in Telegram… (up to 2 min)'],fail:['اتصال ممکن نشد؛ دوباره تلاش کن.','Could not connect. Please try again.']};
+async function tgIsLinked(){
+  if(!sb)return false;
+  await whenUser();
+  const {data}=await sb.from('telegram_links').select('chat_id').eq('user_id',window.UID).maybeSingle();
+  return !!(data&&data.chat_id);
+}
+async function tgRender(){
+  const on=await tgIsLinked();
+  $('#tgMsg').textContent=L(...tgText[on?'on':'off']);
+  $('#tgConnect').classList.toggle('hide',on);
+  $('#tgUnlink').classList.toggle('hide',!on);
+  return on;
+}
+$('#tgConnect').onclick=async()=>{
+  const w=window.open('about:blank','_blank');            /* قبل از await باز می‌شود تا موبایل مسدودش نکند */
+  const r=await edgeCall({action:'link_code'});
+  if(!r||!r.url){if(w)w.close();$('#tgMsg').textContent=L(...tgText.fail);return}
+  if(w)w.location.href=r.url;else location.href=r.url;
+  $('#tgMsg').textContent=L(...tgText.wait);
+  clearInterval(tgPoll);let n=0;
+  tgPoll=setInterval(async()=>{n++;if(await tgRender()||n>40)clearInterval(tgPoll)},3000);
+};
+$('#tgUnlink').onclick=async()=>{
+  if(!confirm(L('اتصال تلگرام قطع شود؟','Disconnect Telegram?')))return;
+  await edgeCall({action:'unlink_telegram'});tgRender();
+};
 
 /* ===== موتور صدا ===== */
 let AC=null;const ac=()=>{AC||=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};

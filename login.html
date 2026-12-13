@@ -542,20 +542,8 @@ function showPlans(state,instant){
 $("#logout").addEventListener("click",async()=>{await Auth.signOut();location.replace(location.pathname)});
 addEventListener("resize",()=>{if(!plans.hidden){measure();render(false)}});
 
-/* ---------- inactivity report ---------- */
-async function checkInactivity(){
-  try{
-    await fetch(EDGE,{
-      method:"POST",
-      headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},
-      body:JSON.stringify({action:"check_inactivity"})
-    });
-  }catch(e){/* خطای شبکه نباید صفحه را خراب کند */}
-}
-
 /* ---------- init ---------- */
 applyLang();
-checkInactivity();
 card.style.visibility="hidden";
 Auth.state().then(st=>{
   if(st==="approved"){location.replace(APP_URL);return}
