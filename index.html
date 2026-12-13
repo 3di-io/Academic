@@ -807,7 +807,7 @@ $('#remForm').onsubmit=async e=>{e.preventDefault();if(!sb||!window.UID)return;c
 
 /* ===== اتصال تلگرام: گزارش شخصی هر کاربر در چت خودش ===== */
 let tgPoll=null;
-const tgText={on:['✅ متصل است؛ گزارش‌هایت در چت شخصی خودت می‌آید.','✅ Connected. Your reports arrive in your own chat.'],off:['هنوز متصل نیستی. «اتصال» را بزن و در تلگرام Start را بزن.','Not connected. Tap Connect, then press Start in Telegram.'],wait:['منتظر Start در تلگرام… (تا ۲ دقیقه)','Waiting for Start in Telegram… (up to 2 min)'],fail:['اتصال ممکن نشد؛ دوباره تلاش کن.','Could not connect. Please try again.']};
+const tgText={on:['✅ قبلاً به ربات وصل شده‌ای و آماده‌ی دریافت گزارش هستی.','✅ You are already connected to the bot and ready to receive reports.'],off:['هنوز متصل نیستی. «اتصال» را بزن و در تلگرام Start را بزن.','Not connected. Tap Connect, then press Start in Telegram.'],wait:['منتظر Start در تلگرام… (تا ۲ دقیقه)','Waiting for Start in Telegram… (up to 2 min)'],fail:['اتصال ممکن نشد؛ دوباره تلاش کن.','Could not connect. Please try again.']};
 async function tgIsLinked(){
   if(!sb)return false;
   await whenUser();
