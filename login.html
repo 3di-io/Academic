@@ -409,7 +409,7 @@ $$("form").forEach(f=>{
       const res=f.dataset.form==="signin"?await Auth.signIn(d):await Auth.signUp(d);
       setMsg(status,f.dataset.form==="signin"?"okIn":(res.state?"okUp":"okUpConfirm"),false);
       gsap.fromTo(status,{opacity:0,y:6},{opacity:1,y:0,duration:.5,clearProps:"all"});
-      if(res.state==="approved")setTimeout(()=>location.replace(APP_URL),700);
+      if(res.state==="approved")goApp(true);
       else if(res.state)setTimeout(()=>showPlans(res.state),1000);
       gsap.fromTo(card,{boxShadow:"0 30px 70px -20px rgba(5,12,28,.55),0 0 90px 0 rgba(108,190,255,.7)"},{duration:1.2,clearProps:"boxShadow"});
     }catch(err){
@@ -531,12 +531,12 @@ const onVis=()=>{if(!document.hidden)checkApproval()};
 function stopApprovalWatch(){clearInterval(approvalTimer);approvalTimer=null;document.removeEventListener("visibilitychange",onVis)}
 /* انتقال نرم به صفحه اصلی: محو شدن آرام و رفتن به بالا، بعد هدایت */
 let leaving=false;
-function goApp(){
+function goApp(fast){
   if(leaving)return;leaving=true;
   const go=()=>location.replace(APP_URL);
   if(!window.gsap||matchMedia("(prefers-reduced-motion: reduce)").matches)return setTimeout(go,800);
   document.body.style.pointerEvents="none";
-  gsap.to(document.body,{opacity:0,y:-20,filter:"blur(5px)",duration:1,delay:.5,ease:"power2.inOut",onComplete:go});
+  gsap.to(document.body,{opacity:0,y:-20,filter:"blur(5px)",duration:1,delay:fast?.1:.5,ease:"power2.inOut",onComplete:go});
 }
 async function checkApproval(){
   if(approvalBusy)return;approvalBusy=true;
