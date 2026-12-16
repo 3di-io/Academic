@@ -35,10 +35,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pin{position:absolute;transform:translate(-50%,-100%);z-index:3;cursor:pointer;display:flex;flex-direction:column;align-items:center;direction:rtl;transition:opacity .4s}
 .pin span{padding:4px 11px;border-radius:14px;background:#0c1626b8;backdrop-filter:blur(8px);border:1px solid var(--bd);font-size:11px;white-space:nowrap;color:#cfe0ef}
 .pin span small{color:var(--mu);margin-right:5px}
+.pin{margin-top:5px}
+#mapzone{position:absolute;left:86px;right:392px;top:72px;bottom:214px;pointer-events:none}
+#pins{position:absolute;inset:0;pointer-events:none;z-index:3}
+.ring{position:absolute;width:50px;height:50px;margin:-25px 0 0 -25px;border:1.5px solid #fff;border-radius:50%;box-shadow:0 0 22px #a9dcff99,inset 0 0 14px #a9dcff55;pointer-events:none}
+.dc .th.rc{background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#0b1626;cursor:zoom-in}.dc .th.rc:after{display:none}
+#lb{position:fixed;inset:0;background:#050c18ea;backdrop-filter:blur(8px);z-index:50;display:none;align-items:center;justify-content:center;cursor:zoom-out}#lb img{max-width:92vw;max-height:88vh;border-radius:16px;box-shadow:0 30px 80px #000a}
 .pin i{width:1px;height:26px;background:#fffc;transform-origin:top}.pin u{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #fff3;animation:pl 2.4s infinite}
 .pin.on span{background:var(--ice);color:#0b2038;font-weight:600}.pin.on span small{color:#0b2038aa}.pin.dim{opacity:.22}
 @keyframes pl{50%{box-shadow:0 0 0 9px #fff0}}
-svg.poly{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .chips{right:386px;top:34%;display:flex;flex-direction:column;gap:8px;background:none;border:0;box-shadow:none;backdrop-filter:none;z-index:5}
 .chips button{padding:7px 16px;border-radius:18px;background:#0c1626cc;border:1px solid var(--bd);color:#d5e4f1;transition:.3s;font-size:12px}
 .chips button.on{background:var(--ice);color:#0b2038;font-weight:600}
@@ -82,10 +87,11 @@ svg.poly{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-
 .row:hover{background:#ffffff08}.row small{color:var(--mu);display:block}.row .st{padding:1px 10px;border-radius:10px;background:#ffffff16;font-size:10.5px;width:max-content}.row .st.a{background:#a9dcff2e;color:var(--ice)}
 .row button{height:28px;padding:0 12px;border-radius:14px;background:var(--ice);color:#0b2038;font-size:11px;font-weight:600}
 .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ice);color:#0b2038;padding:9px 20px;border-radius:20px;z-index:30;display:none;font-weight:600}
-@media(max-width:960px){body{overflow:auto}.stage{position:static;inset:auto;margin:8px;padding:10px;display:flex;flex-direction:column;gap:12px;height:auto;min-height:calc(100dvh - 16px)}
-.stage>.g,.stage>.pinwrap,.col{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:auto!important;height:auto;transform:none}
+@media(max-width:960px){body{overflow:auto}.stage{position:relative;inset:auto;margin:8px;padding:10px;display:flex;flex-direction:column;gap:12px;height:auto;min-height:calc(100dvh - 16px)}
+.stage>.g,.col{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:auto!important;height:auto;transform:none}
 .top{flex-wrap:wrap}.rail{flex-direction:row;overflow:visible;padding:6px}.rail.open{width:auto}.rail button span{display:none}.chips{flex-direction:row;flex-wrap:wrap}.stage>.g.bl,.stage>.g.bm{height:230px!important}svg.poly{display:none}.dc,.dr{width:auto!important}.dr{max-height:70vh}
-.stage>.pinwrap{height:300px!important;pointer-events:none}.row{grid-template-columns:34px 1fr auto}.row>:nth-child(3),.row>:nth-child(4){display:none}}
+.pin span small{display:none}.pin span{font-size:10px;padding:3px 8px}
+.stage>#mapzone{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;height:300px;flex:none;background:url(assets/Admin.jpg) center/cover;border-radius:22px;border:1px solid var(--bd)}.row{grid-template-columns:34px 1fr auto}.row>:nth-child(3),.row>:nth-child(4){display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -107,8 +113,8 @@ svg.poly{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-
     <button data-m="out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h11"/></svg><span>خروج</span></button>
   </nav>
 
-  <svg class="poly" id="poly" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon id="pg" points="" fill="#a9dcff14" stroke="#fff" stroke-width="1.6" vector-effect="non-scaling-stroke" style="display:none"/></svg>
-  <div class="pinwrap" id="pins" style="position:absolute;inset:0;pointer-events:none"></div>
+  <div id="mapzone"></div>
+  <div id="pins"></div>
 
   <div class="g chips" id="chips"><button class="on" data-f="all">همه</button><button data-f="a">فعال</button><button data-f="p">در انتظار</button><button data-f="x">منقضی</button></div>
 
@@ -138,6 +144,7 @@ svg.poly{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-
 
   <div class="g dr" id="drw"><h3 id="drt"></h3><div id="drl"></div></div>
 </div>
+<div id="lb"><img alt=""></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -161,6 +168,7 @@ function count(el,to,fmt=fa,d=1.4){const o={v:0};gsap.to(o,{v:to,duration:d,ease
   if(!ok)return location.replace('index.html');
   const e=session.user.email;$('#mename').textContent=e.split('@')[0];$('#meav').textContent=e.slice(0,2).toUpperCase();
   await load();intro();setInterval(load,30000);
+  sb.channel('rcpt').on('postgres_changes',{event:'INSERT',schema:'public',table:'payment_receipts'},async p=>{await load();const u=D.users.find(x=>x.id===p.new.allowed_user_id);toast('🧾 رسید جدید'+(u?' از '+nm(u):''));if(u){setMode('ov');pick(u)}}).subscribe();
 })();
 async function load(){
   const {data,error}=await sb.rpc('admin_dashboard');
@@ -177,7 +185,7 @@ function render(){
   set('#k2',pen.length);$('#tg2').textContent=pen.length?'نیاز به بررسی':'خالی';
   $('#k3').innerHTML=fa(Math.round(today/60*10)/10)+'<sup>ساعت</sup>';$('#tg3').textContent=today?'ثبت‌شده':'—';
   spark('#s1',D.daily.map((v,i)=>v+i));spark('#s3',D.daily);lolli();gauge(act.length?act.filter(u=>u.min_today>=240).length/act.length:0);
-  donut(act);bars();wo(pen);events();pins();if(MODE!=='ov')drawer();
+  donut(act);bars();wo(pen);events();const sig=U.map(u=>u.id+u.status+u.plan+u.receipt_path).join('|');if(sig!==render._s){render._s=sig;pins()}if(MODE!=='ov')drawer();
 }
 function set(s,v){const e=$(s),c=+e.dataset.v||0;e.dataset.v=v;const o={v:c};gsap.to(o,{v,duration:1,onUpdate:()=>e.textContent=fa(Math.round(o.v))})}
 function spark(s,a){const mx=Math.max(1,...a),p=a.map((v,i)=>[i/(a.length-1)*160,52-v/mx*40]);const d='M'+p.map(q=>q.join(',')).join(' L');
@@ -199,31 +207,42 @@ function bars(){$$('.tip').forEach(t=>t.remove());const M=D.monthly.slice(-RNG),
   const tip=document.createElement('div');tip.className='tip';$('#bars').parentNode.appendChild(tip);
   const show=el=>{const i=+el.dataset.i,b=el.getBoundingClientRect(),p=$('#bars').parentNode.getBoundingClientRect();tip.textContent=`${f.format(new Date(M[i].m+'-15'))} · ${fa(Math.round(M[i].v/60))} ساعت`;tip.style.left=(b.left-p.left+b.width/2)+'px';tip.style.display='block'};
   $$('#bars div').forEach(d=>{d.onmouseenter=()=>show(d);d.onclick=()=>show(d)});if(M[hi]&&M[hi].v)setTimeout(()=>show($$('#bars div')[hi]),900)}
-function wo(pen){const u=pen[0];if(!u){$('#wtt').textContent='درخواستی در انتظار نیست';$('#wst').textContent='همه‌ی درخواست‌ها بررسی شده‌اند';$('#wpc').textContent='';gsap.to('#seg b',{width:'100%',duration:1});return}
+function wo(pen){const u=pen[0];$('.wo').style.cursor=u?'pointer':'';$('.wo').onclick=u?()=>pick(u):null;if(!u){$('#wtt').textContent='درخواستی در انتظار نیست';$('#wst').textContent='همه‌ی درخواست‌ها بررسی شده‌اند';$('#wpc').textContent='';gsap.to('#seg b',{width:'100%',duration:1});return}
   const n=3+(u.receipt?0:-1)+0;const done=u.receipt?3:2;$('#wsub').textContent='درخواست اشتراک · '+(PL[u.plan]||'');$('#wtt').textContent=nm(u)+' · '+(u.receipt?'رسید ارسال شد':'منتظر رسید');
   $('#wst').textContent=`مرحله ${fa(done)} از ۴`;$('#wpc').textContent=fa(done*25)+'٪';
   $$('#seg b').forEach((b,i)=>gsap.to(b,{width:i<done?'100%':'0%',duration:.7,delay:.5+i*.25,ease:'power2.out'}))}
 function events(){const E=[];D.users.forEach(u=>{E.push({t:u.created_at,u,x:'ثبت‌نام کرد'});if(u.approved_at)E.push({t:u.approved_at,u,x:'اشتراک '+(PL[u.plan]||'')+' فعال شد'});if(u.status==='pending'&&u.receipt)E.push({t:u.created_at,u,x:'رسید پرداخت ارسال کرد'});if(u.last_active_at)E.push({t:u.last_active_at,u,x:'آخرین فعالیت'})});
   E.sort((a,b)=>new Date(b.t)-new Date(a.t));$('#evl').innerHTML=E.slice(0,4).map(e=>`<li><div class="av">${ini(e.u)}</div><div><b>${nm(e.u)}</b><small>${e.x}</small></div><time>${ago(e.t)}</time></li>`).join('')||'<li style="color:var(--mu)">رویدادی نیست</li>';
   gsap.from('#evl li',{opacity:0,y:14,stagger:.1,duration:.6,delay:.5})}
-const SLOT=[[24,30],[40,22],[55,34],[16,50],[34,46],[50,52],[62,26],[26,18],[46,38],[60,44]];
-function pins(){const L=usersView().slice(0,10);$('#pins').innerHTML='';
-  L.forEach((u,i)=>{const [x,y]=SLOT[i],e=document.createElement('div');e.className='pin'+(SEL&&SEL.id===u.id?' on':'')+(FIL!=='all'&&st(u)!==FIL?' dim':'');e.style.cssText=`left:${x}%;top:${y}%;pointer-events:auto`;e.dataset.x=x;e.dataset.y=y;
-    e.innerHTML=`<span>${nm(u)}<small>· ${STL[st(u)]}</small></span><i></i><u></u>`;e.onclick=ev=>{ev.stopPropagation();pick(u)};$('#pins').appendChild(e)});
-  gsap.from('.pin',{y:-24,opacity:0,duration:.7,stagger:.12,ease:'back.out(1.6)',delay:.4});gsap.from('.pin i',{scaleY:0,duration:.6,stagger:.12,delay:.5})}
+const TIPS=[[222,401],[430,422],[347,569],[380,660],[255,217],[255,762],[452,578],[558,310],[169,131],[460,117],[216,541],[270,121],[398,287],[585,620],[532,714],[141,40],[616,751],[643,199],[319,418],[472,834],[330,857],[658,465],[654,349],[891,166],[372,76],[55,176],[718,621],[964,344],[722,713],[834,772],[1011,244],[800,618],[868,533],[701,879]];   /* نوک کاج‌ها روی عکس ۱۶۰۰×۱۲۰۰ (از تحلیل تصویر) */
+function tipsVisible(){const e=$('#stage'),sr=e.getBoundingClientRect(),z=$('#mapzone').getBoundingClientRect(),mob=innerWidth<=960,R=mob?z:sr,k=Math.max(R.width/1600,R.height/1200),ox=R.left-sr.left+(R.width-1600*k)/2,oy=R.top-sr.top+(R.height-1200*k)/2,m=mob?14:24;
+  return TIPS.map(([x,y])=>({x:ox+x*k,y:oy+y*k})).filter(t=>{const X=t.x+sr.left,Y=t.y+sr.top;return X>z.left+m&&X<z.right-m&&Y>z.top+m+(mob?26:34)&&Y<z.bottom-m})}
+const lab=(u,on)=>(on?'🌲 کاجِ ':'')+nm(u)+'<small>· '+STL[st(u)]+'</small>';
+function pins(){if(!D)return;const A=D.users.slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)),T=tipsVisible();$('#pins').innerHTML='';
+  A.forEach((u,k)=>{const t=T[k];if(!t)return;const e=document.createElement('div'),dim=(FIL!=='all'&&st(u)!==FIL)||(Q&&!(u.email+nm(u)+(PL[u.plan]||'')).toLowerCase().includes(Q)),on=SEL&&SEL.id===u.id;
+    e.className='pin'+(on?' on':'')+(dim?' dim':'');e.dataset.id=u.id;e.style.cssText=`left:${t.x}px;top:${t.y}px;pointer-events:auto`;
+    e.innerHTML=`<span>${lab(u,on)}</span><i></i><u></u>`;e.onclick=ev=>{ev.stopPropagation();pick(u)};$('#pins').appendChild(e)});
+  const p=SEL&&$(`.pin[data-id="${SEL.id}"]`);if(p)ring(p,true);
+  if(!pins._a&&$$('.pin').length){pins._a=1;gsap.from('.pin',{y:-24,opacity:0,duration:.7,stagger:.1,ease:'back.out(1.6)',delay:.4});gsap.from('.pin i',{scaleY:0,duration:.6,stagger:.1,delay:.5})}}
+function ring(p,quiet){let r=$('#ring');if(!r){r=document.createElement('div');r.id='ring';r.className='ring';$('#pins').appendChild(r)}r.style.left=p.style.left;r.style.top=p.style.top;if(!quiet)gsap.fromTo(r,{scale:2.4,opacity:0},{scale:1,opacity:1,duration:.7,ease:'power3.out'})}
+function openLb(u){$('#lb img').src=u;$('#lb').style.display='flex';gsap.fromTo('#lb img',{scale:.94,opacity:0},{scale:1,opacity:1,duration:.4})}
+$('#lb').onclick=()=>$('#lb').style.display='none';
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(pins,150)});
 
 /* ---- selection / detail card ---- */
-function pick(u){SEL=u;const p=$$('.pin').find(e=>e.textContent.includes(nm(u)));$$('.pin').forEach(e=>e.classList.toggle('on',e===p));
-  const x=+(p?.dataset.x||40),y=+(p?.dataset.y||40),pg=$('#pg');pg.style.display='block';pg.setAttribute('points',`${x-9},${y+14} ${x-4},${y+2} ${x+8},${y+2} ${x+12},${y+14} ${x+2},${y+17}`);
-  const L=pg.getTotalLength?pg.getTotalLength():400;gsap.fromTo(pg,{strokeDasharray:L,strokeDashoffset:L},{strokeDashoffset:0,duration:1,ease:'power2.out'});
-  const s=st(u),d=u.expires_at?day(u.expires_at):null,dc=$('#dc');
-  $('#dbd').textContent=STL[s];$('#dt').textContent=u.email;$('#ds').textContent=`${PL[u.plan]||'بدون پلن'} · عضو از ${new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'medium'}).format(new Date(u.created_at))}`;
+async function pick(u){SEL=u;const U=D.users;$$('.pin').forEach(e=>{const v=U.find(x=>x.id===e.dataset.id)||u,on=e.dataset.id===u.id;e.classList.toggle('on',on);e.querySelector('span').innerHTML=lab(v,on)});
+  const p=$(`.pin[data-id="${u.id}"]`);if(p)ring(p);else $('#ring')?.remove();
+  const s=st(u),d=u.expires_at?day(u.expires_at):null,dc=$('#dc'),th=$('#dc .th');
+  $('#dbd').textContent=STL[s];$('#dt').textContent='🌲 کاجِ '+nm(u);$('#ds').textContent=`${u.email} · ${PL[u.plan]||'بدون پلن'}`;
   $('#db').innerHTML=s==='p'?'منتظر تأیید <small>'+(u.receipt?'رسید دارد':'رسید نفرستاده')+'</small>':d===null?'نامحدود':d<=0?'منقضی شده':fa(d)+' <small>روز مانده</small>';
   $('#dr').innerHTML=`<span>امروز ${fa(Math.round(u.min_today/60*10)/10)} ساعت</span><span>۳۰ روز ${fa(Math.round(u.min30/60))} ساعت</span><span>${u.tg?'تلگرام وصل':'بدون تلگرام'}</span>`;
-  const g=$('#go');g.className='go';g.textContent=s==='p'?'تأیید و فعال‌سازی':'تمدید '+({m:'۳۰',q:'۹۰','6m':'۱۸۰',life:'۳۶۵'}[u.plan]||'۳۰')+' روز';g.onclick=()=>act(u,'approve');
+  const g=$('#go');g.disabled=false;g.className='go';g.textContent=s==='p'?'تأیید و فعال‌سازی':'تمدید '+({m:'۳۰',q:'۹۰','6m':'۱۸۰',life:'۳۶۵'}[u.plan]||'۳۰')+' روز';g.onclick=()=>act(u,'approve');
   $('#rj').style.display=s==='p'?'block':'none';$('#rj').onclick=()=>act(u,'reject');
-  dc.style.display='block';gsap.fromTo(dc,{y:30,opacity:0,scale:.96},{y:0,opacity:1,scale:1,duration:.6,ease:'power3.out'})}
-$('#dx').onclick=()=>{SEL=null;$('#pg').style.display='none';gsap.to('#dc',{y:20,opacity:0,duration:.35,onComplete:()=>$('#dc').style.display='none'});$$('.pin').forEach(e=>e.classList.remove('on'))};
+  th.classList.remove('rc');th.style.backgroundImage='';th.onclick=null;
+  dc.style.display='block';gsap.fromTo(dc,{y:30,opacity:0,scale:.96},{y:0,opacity:1,scale:1,duration:.6,ease:'power3.out'});
+  if(u.receipt_path){const {data}=await sb.storage.from('receipts').createSignedUrl(u.receipt_path,600);
+    if(data&&data.signedUrl&&SEL&&SEL.id===u.id){th.style.backgroundImage=`url("${data.signedUrl}")`;th.classList.add('rc');th.onclick=()=>openLb(data.signedUrl);$('#dbd').textContent=STL[s]+' · رسید'}}}
+$('#dx').onclick=()=>{SEL=null;$('#ring')?.remove();gsap.to('#dc',{y:20,opacity:0,duration:.35,onComplete:()=>$('#dc').style.display='none'});$$('.pin').forEach(e=>{e.classList.remove('on');const v=D.users.find(x=>x.id===e.dataset.id);if(v)e.querySelector('span').innerHTML=lab(v,false)})};
 async function act(u,a){const g=$('#go');g.disabled=true;const {data,error}=await sb.rpc('admin_set_access',{p_id:u.id,p_action:a,p_plan:u.plan});
   if(error||!data?.ok){toast('انجام نشد');g.disabled=false;return}
   g.className='go ok';g.textContent=a==='reject'?'✕ رد شد':'✓ انجام شد';toast(a==='reject'?'درخواست رد شد':'اشتراک '+nm(u)+' فعال شد');await load();SEL=D.users.find(x=>x.id===u.id)}
@@ -231,7 +250,7 @@ async function act(u,a){const g=$('#go');g.disabled=true;const {data,error}=awai
 /* ---- drawer (users / requests / expiring) ---- */
 function drawer(){const w=$('#drw'),T={us:'همه‌ی کاربران',rq:'درخواست‌های در انتظار',ex:'اشتراک‌های نزدیک به انقضا'};$('#drt').textContent=T[MODE];
   let L=usersView();if(MODE==='rq')L=L.filter(u=>st(u)==='p');if(MODE==='ex')L=L.filter(u=>st(u)==='a'&&u.expires_at&&day(u.expires_at)<=7||st(u)==='x');
-  $('#drl').innerHTML=L.map(u=>{const s=st(u);return `<div class="row" data-id="${u.id}"><div class="av">${ini(u)}</div><div>${nm(u)}<small>${u.email}</small></div><div>${PL[u.plan]||'—'}<small>${PR[u.plan]||''}</small></div><div>${u.expires_at?fa(Math.max(day(u.expires_at),0))+' روز':'—'}<small>${ago(u.last_active_at||u.created_at)} پیش</small></div><span class="st ${s==='a'?'a':''}">${STL[s]}</span></div>`}).join('')||'<p style="color:var(--mu);padding:20px">موردی پیدا نشد.</p>';
+  $('#drl').innerHTML=L.map(u=>{const s=st(u);return `<div class="row" data-id="${u.id}"><div class="av">${ini(u)}</div><div>${nm(u)}<small>${u.email}</small></div><div>${PL[u.plan]||'—'}<small>${PR[u.plan]||''}</small></div><div>${u.expires_at?fa(Math.max(day(u.expires_at),0))+' روز':'—'}<small>${ago(u.last_active_at||u.created_at)} پیش</small></div><span class="st ${s==='a'?'a':''}">${STL[s]}${u.receipt_path?' 🧾':''}</span></div>`}).join('')||'<p style="color:var(--mu);padding:20px">موردی پیدا نشد.</p>';
   $$('#drl .row').forEach(r=>r.onclick=()=>{const u=D.users.find(x=>x.id===r.dataset.id);setMode('ov');setTimeout(()=>{const pin=$$('.pin').find(e=>e.textContent.includes(nm(u)));pick(u)},500)});
   w.style.display='block'}
 function setMode(m){MODE=m;$$('#rail button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
