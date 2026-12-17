@@ -6,33 +6,7 @@
 <title>Frost Navy — پنل ادمین</title>
 <meta name="claude:search" content="Admin dashboard for Frost Navy: frosted-glass panels over a snowy pine forest, user pins on a map, subscription approvals, charts and activity feed.">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js">
-/* Mobile-only layout wiring. Existing data/actions remain shared with desktop. */
-(function mobileExperience(){
-  const mobile=()=>window.matchMedia('(max-width:700px)').matches;
-  const col=document.getElementById('col'),bl=document.querySelector('.bl'),bm=document.querySelector('.bm'),wo=document.querySelector('.wo');
-  const homeBl=document.createComment('desktop bl position'),homeBm=document.createComment('desktop bm position');
-  if(bl&&bm&&col){bl.parentNode.insertBefore(homeBl,bl);bm.parentNode.insertBefore(homeBm,bm)}
-  function arrange(){
-    if(!col||!bl||!bm)return;
-    if(mobile()){
-      if(bl.parentNode!==col)col.insertBefore(bl,wo||null);
-      if(bm.parentNode!==col)col.insertBefore(bm,wo||null);
-    }else{
-      if(homeBl.parentNode&&bl.parentNode!==homeBl.parentNode)homeBl.parentNode.insertBefore(bl,homeBl.nextSibling);
-      if(homeBm.parentNode&&bm.parentNode!==homeBm.parentNode)homeBm.parentNode.insertBefore(bm,homeBm.nextSibling);
-    }
-  }
-  function syncTabs(){document.querySelectorAll('#mTabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===MODE));}
-  document.querySelectorAll('#mTabs button').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.mode);syncTabs()}));
-  const originalSetMode=setMode;
-  setMode=function(m){originalSetMode(m);if(mobile()){const c=document.getElementById('col'),d=document.getElementById('drw');if(c)c.style.display=m==='ov'?'flex':'none';if(d&&m!=='ov')d.style.display='block';if(m==='ov'&&d)d.style.display='none';}syncTabs()};
-  arrange();
-  if(mobile()){col.style.display='flex';document.getElementById('drw').style.display='none'}
-  window.addEventListener('resize',()=>{arrange();if(!mobile()){col.style.display='';document.getElementById('drw').style.display=''}else{col.style.display=MODE==='ov'?'flex':'none';document.getElementById('drw').style.display=MODE==='ov'?'none':'block'}});
-})();
-
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 :root{--ice:#a9dcff;--ice2:#6fb6ee;--tx:#eaf3fb;--mu:#8ea3b8;--gl:rgba(17,29,45,.58);--bd:rgba(255,255,255,.09);--r:22px}
@@ -119,45 +93,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pin span small{display:none}.pin span{font-size:10px;padding:3px 8px}
 .stage>#mapzone{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;height:300px;flex:none;background:url(assets/Admin.jpg) center/cover;border-radius:22px;border:1px solid var(--bd)}.row{grid-template-columns:34px 1fr auto}.row>:nth-child(3),.row>:nth-child(4){display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-
-/* ===== Frost Navy mobile experience: Pinea / Felvra visual language ===== */
-.m-tabs{display:none}
-@media(max-width:700px){
-  html,body{width:100%;height:100%;min-height:100%;overflow:hidden;overscroll-behavior:none}
-  body{background:#071321;font-size:12px}
-  .stage{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100dvh;min-height:100dvh;border-radius:0;overflow:hidden;background:#071321 url(assets/Admin.jpg) center/cover no-repeat;box-shadow:none}
-  .stage:before{background:linear-gradient(180deg,rgba(3,12,23,.46) 0%,rgba(4,14,25,.04) 34%,rgba(4,13,24,.12) 58%,rgba(3,10,19,.62) 100%);pointer-events:none}
-  #stage > .top{position:absolute!important;z-index:12;top:max(12px,env(safe-area-inset-top))!important;left:14px!important;right:14px!important;width:auto!important;display:flex;flex-wrap:wrap;gap:9px;padding:10px 12px;border:1px solid rgba(226,242,255,.17);border-radius:20px;background:rgba(8,22,37,.44);backdrop-filter:blur(24px) saturate(1.35);-webkit-backdrop-filter:blur(24px) saturate(1.35);box-shadow:0 12px 32px #0005;direction:ltr}
-  .logo{font-size:16px;gap:7px}.logo i{width:27px;height:27px;border-radius:9px}
-  .top .sp{flex:1}.top .me{display:none}
-  .top .search{display:flex;flex:0 0 100%;height:36px;order:5;padding:0 11px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1);font-size:11px}
-  .top .ic{width:34px;height:34px;flex:none}
-  #mapzone{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;left:0!important;right:0!important;top:0!important;bottom:0!important;border:0!important;border-radius:0!important;background:transparent!important;pointer-events:none}
-  #pins{position:absolute;inset:0;z-index:4;pointer-events:none}
-  .pin{pointer-events:auto}.pin span{padding:4px 9px;border-radius:13px;background:rgba(8,22,37,.72);border:1px solid rgba(222,241,255,.22);backdrop-filter:blur(14px);font-size:10px;box-shadow:0 5px 16px #0004}.pin i{height:20px}.pin u{width:8px;height:8px}
-  .ring{width:42px;height:42px;margin:-21px 0 0 -21px}
-  #stage > .chips{position:absolute!important;z-index:11;top:calc(max(88px,env(safe-area-inset-top) + 76px))!important;left:14px!important;right:14px!important;display:flex;flex-direction:row;gap:7px;overflow-x:auto;white-space:nowrap;padding:0 0 4px;scrollbar-width:none}
-  .chips::-webkit-scrollbar{display:none}.chips button{flex:none;padding:7px 13px;border-radius:18px;background:rgba(8,22,37,.58);border:1px solid rgba(225,242,255,.2);backdrop-filter:blur(14px);font-size:10.5px}.chips button.on{background:#c9eaff;color:#0b2038;border-color:#c9eaff}
-  .m-tabs{position:absolute;z-index:20;display:flex;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));gap:4px;padding:5px;border:1px solid rgba(225,242,255,.2);border-radius:22px;background:rgba(8,20,34,.76);backdrop-filter:blur(28px) saturate(1.45);-webkit-backdrop-filter:blur(28px) saturate(1.45);box-shadow:0 12px 35px #0008}
-  .m-tabs button{flex:1;min-width:0;height:42px;padding:0 4px;border-radius:16px;color:#c2d5e5;font-size:10.5px;white-space:nowrap;transition:.2s}
-  .m-tabs button.on{background:linear-gradient(145deg,#d9f0ff,#8ec8f4);color:#092039;font-weight:700;box-shadow:0 3px 14px #9dd8ff55}
-  #stage > #col{position:absolute!important;z-index:10;left:10px!important;right:10px!important;top:auto!important;bottom:calc(max(66px,env(safe-area-inset-bottom) + 62px))!important;width:auto!important;height:43dvh!important;max-height:43dvh;display:flex;flex-direction:column;gap:9px;padding:10px;border:1px solid rgba(224,241,255,.2);border-radius:26px;background:rgba(7,20,34,.68);backdrop-filter:blur(30px) saturate(1.35);-webkit-backdrop-filter:blur(30px) saturate(1.35);box-shadow:0 18px 48px #0008;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
-  .col::-webkit-scrollbar{display:none}.col .g{flex:none;width:100%;border:1px solid rgba(225,242,255,.1);border-radius:19px;background:rgba(255,255,255,.075);box-shadow:inset 0 1px #ffffff12,0 8px 20px #0002;backdrop-filter:none}
-  .so{padding:13px}.so h3{font-size:14px;margin-bottom:10px}.so .arrow{width:30px;height:30px;top:9px;left:10px}
-  .tiles{gap:7px}.t{height:90px;padding:9px 10px;border-radius:14px}.t small{font-size:10px}.t .n{font-size:23px}.t .tag{font-size:9px;left:7px;top:7px}.t svg{height:38px}
-  .wo{padding:12px 13px}.wo .tt{font-size:13px}.wo small{font-size:9.5px}.seg{gap:5px}.seg i{height:20px}
-  .ev{padding:12px 13px;min-height:120px}.ev h3{font-size:14px}.ev li{padding:6px 0}.ev li .av{width:30px;height:30px}
-  .bl,.bm{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:100%!important;height:180px!important;flex:none;padding:13px}
-  .bl h3,.bm h3{font-size:14px}.donut{top:52px;width:100px;height:100px}.lg{top:58px;right:12px;font-size:10px}.lg b{font-size:15px}.bars{top:54px;bottom:25px;left:36px;right:10px;gap:4px}.bars div em{font-size:8px}.yax{top:54px;bottom:24px}
-  #stage > .dr{position:absolute!important;z-index:10;left:10px!important;right:10px!important;top:auto!important;bottom:calc(max(66px,env(safe-area-inset-bottom) + 62px))!important;width:auto!important;height:43dvh!important;max-height:43dvh;padding:14px;border:1px solid rgba(224,241,255,.2);border-radius:26px;background:rgba(7,20,34,.76);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);overflow:auto;box-shadow:0 18px 48px #0008}
-  .dr h3{font-size:15px}.row{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding:11px 3px}.row>:nth-child(3),.row>:nth-child(4){display:none}.row .st{font-size:9.5px;padding:3px 8px}
-  #stage > .dc{position:absolute!important;z-index:22;left:10px!important;right:10px!important;bottom:calc(max(66px,env(safe-area-inset-bottom) + 62px))!important;top:auto!important;width:auto!important;max-height:43dvh;overflow:auto;padding:12px;border-radius:24px;background:rgba(7,20,34,.88);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
-  .dc .th{height:92px}.dc h4{font-size:14px}.dc .big{font-size:23px}.go{height:40px}
-  #lb{z-index:40}.toast{bottom:calc(env(safe-area-inset-bottom) + 74px);max-width:90%;white-space:nowrap;font-size:11px}
-  .rail{display:none!important}
-}
-@media(min-width:701px){.m-tabs{display:none!important}}
-
 </style>
 </head>
 <body>
@@ -209,12 +144,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
   <div class="g dr" id="drw"><h3 id="drt"></h3><div id="drl"></div></div>
 </div>
-  <div class="m-tabs" id="mTabs" aria-label="بخش‌های پنل موبایل">
-    <button class="on" data-mode="ov">نمای کلی</button>
-    <button data-mode="us">کاربران</button>
-    <button data-mode="rq">درخواست‌ها</button>
-    <button data-mode="ex">انقضا</button>
-  </div>
 <div id="lb"><img alt=""></div>
 <div class="toast" id="toast"></div>
 
