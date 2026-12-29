@@ -197,9 +197,10 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 <section class="plans" id="plans" hidden aria-labelledby="ptitle">
   <div class="ptop"><p class="status" id="pnotice" role="status" aria-live="polite"></p><h2 id="ptitle" data-i18n="plansTitle"></h2><p data-i18n="plansSub"></p></div>
   <div class="frame"><div class="stack" id="stack" role="group" aria-labelledby="ptitle"></div></div>
-  <div class="confirmbar"><button class="btn" id="confirm" type="button" disabled><span class="t" data-i18n="confirmTg"></span></button>
+  <div class="confirmbar"><button class="btn" id="trialBtn" type="button" hidden><span class="t" data-i18n="trialBtn"></span></button>
+    <p class="status" id="trialNote" data-i18n="trialNote" hidden></p><button class="btn" id="confirm" type="button" disabled><span class="t" data-i18n="confirmTg"></span></button>
     <a class="btn" id="tgBtn" target="_blank" rel="noopener" hidden><span class="t" data-i18n="openTg"></span></a>
-    <p class="status" id="pstatus" role="status" aria-live="polite" data-key="pickFirst"></p><button type="button" class="link" id="logout" data-i18n="logout"></button></div>
+    <p class="status" id="pstatus" role="status" aria-live="polite" data-key="pickFirst"></p><button type="button" class="link" id="logout" data-i18n="logout"></button><a class="link" id="backApp" href="index.html" data-i18n="backApp" hidden></a></div>
 </section>
 </main>
 
@@ -246,6 +247,9 @@ Object.assign(T.fa,{idLabel:"ایمیل",bad:"ایمیل یا رمز عبور د
  net:"مشکلی پیش آمد. اینترنت را بررسی کنید و دوباره تلاش کنید.",okUpConfirm:"تقریباً تمام شد! ایمیلتان را از پیامی که فرستادیم تأیید کنید، سپس منتظر تأیید ادمین باشید.",
  state_pending:"درخواست شما در انتظار تأیید ادمین است. بعد از تأیید، دسترسی باز می‌شود.",state_expired:"دوره‌ی دسترسی شما تمام شده. برای ادامه یک پلن انتخاب کنید.",state_approved:"تأیید شد! در حال انتقال…",
  state_rejected:"درخواست شما تأیید نشد. در تلگرام به ادمین پیام بدهید.",logout:"خروج از حساب",newPw:"رمز عبور جدید را وارد کنید (حداقل ۸ نویسه):",pwChanged:"رمز عبور تغییر کرد."});
+T.en.backApp="Back to the app";T.fa.backApp="بازگشت به سایت";
+Object.assign(T.en,{trialBtn:"Start your free week",trialNote:"Connect Telegram and press Start in the bot. One free week per Telegram account.",state_trial:"You can use Frost Navy free for one week."});
+Object.assign(T.fa,{trialBtn:"شروع یک هفته رایگان",trialNote:"تلگرام را وصل کنید و در ربات Start را بزنید. هر حساب تلگرام فقط یک هفته‌ی رایگان دارد.",state_trial:"می‌توانید یک هفته رایگان از Frost Navy استفاده کنید."});
 /* The brand name stays "Frost Navy" in both languages */
 T.fa.headline="به Frost Navy خوش آمدید";T.fa.footIn="تازه به Frost Navy آمده‌اید؟";
 T.en.footIn="New to Frost Navy?";
@@ -264,10 +268,14 @@ const Auth=(()=>{
     return{key:"net"}};
   /* approved | pending | expired | rejected */
   async function access(user){
+    const {data:ok}=await sb.rpc("is_approved");
+    if(ok)return"approved";
     const {data,error}=await sb.from("allowed_users").select("status,expires_at").eq("email",(user.email||"").toLowerCase()).maybeSingle();
-    if(error||!data)return"pending";
-    if(data.status==="approved")return(!data.expires_at||new Date(data.expires_at)>new Date())?"approved":"expired";
-    return data.status==="rejected"?"rejected":"pending";
+    if(error)return"pending";
+    if(data&&data.status!=="approved")return data.status==="rejected"?"rejected":"pending";
+    if(data)return"expired";
+    const {data:trial}=await sb.from("trials").select("expires_at").eq("user_id",user.id).maybeSingle();
+    return trial?"expired":"pending";
   }
   const sendAccessRequest = async (email, plan, token) => {
     try {
@@ -552,8 +560,31 @@ function watchApproval(state){
   approvalTimer=setInterval(checkApproval,5000);
   document.addEventListener("visibilitychange",onVis);
 }
+/* ---------- یک هفته استفاده‌ی رایگان ---------- */
+const trialBtn=$("#trialBtn"),TRIAL_FROM=new Date("2026-12-29T00:00:00+03:30");
+async function offerTrial(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session||new Date(session.user.created_at)<TRIAL_FROM)return;
+  const {data,error}=await sb.from("trials").select("expires_at").eq("user_id",session.user.id).maybeSingle();
+  if(error||data)return;
+  trialBtn.hidden=false;$("#trialNote").hidden=false;
+  setMsg($("#pnotice"),"state_trial",false);
+}
+trialBtn.addEventListener("click",async()=>{
+  const tgWin=window.open("about:blank","_blank");
+  trialBtn.disabled=true;
+  const {data,error}=await sb.functions.invoke("rapid-endpoint",{body:{action:"link_code"}});
+  if(!error&&data&&data.url){
+    if(tgWin)tgWin.location.href=data.url;else location.href=data.url;
+  }else{
+    if(tgWin)tgWin.close();
+    setMsg(pstatus,"tgFail",true);
+  }
+  trialBtn.disabled=false;
+});
 function showPlans(state,instant){
   watchApproval(state);
+  if(state==="pending")offerTrial();
   const enter=()=>{
     card.hidden=true;gsap.set(card,{clearProps:"all"});plans.hidden=false;
     if(state)setMsg($("#pnotice"),"state_"+state,state==="rejected");
@@ -570,7 +601,9 @@ addEventListener("resize",()=>{if(!plans.hidden){measure();render(false)}});
 applyLang();
 card.style.visibility="hidden";
 Auth.state().then(st=>{
-  if(st==="approved"){location.replace(APP_URL);return}
+  if(st==="approved"){
+    if(location.hash!=="#plans"){location.replace(APP_URL);return}
+    card.style.visibility="";$("#backApp").hidden=false;showPlans(null,true);return}
   if(st){card.style.visibility="";showPlans(st,true);return}
   card.style.visibility="";gsap.from(card,{opacity:0,y:18,duration:.9,ease:"power3.out",clearProps:"all"});
   const q=new URLSearchParams(location.search).get("s");
