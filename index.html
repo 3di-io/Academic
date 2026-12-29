@@ -3,7 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>دفترچه‌ی مطالعه · Frost Navy</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0a192f"><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<title>دفترچه‌ی مطالعه · Frost Navy</title>
+<meta name="description" content="دفترچه‌ی مطالعه‌ی هوشمند: ثبت ساعت مطالعه و تست، تایمر، برنامه‌ریزی، مرور و گزارش پیشرفت.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Frost Navy">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:title" content="Frost Navy · دفترچه‌ی مطالعه">
+<meta property="og:description" content="دفترچه‌ی مطالعه‌ی هوشمند: ثبت ساعت مطالعه و تست، تایمر، برنامه‌ریزی، مرور و گزارش پیشرفت.">
+<meta property="og:url" content="https://3di-io.github.io/Academic/">
+<meta property="og:image" content="https://3di-io.github.io/Academic/assets/Logo.png">
+<meta property="og:image:alt" content="لوگوی Frost Navy">
+<meta name="twitter:card" content="summary">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0a192f"><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <meta name="fn-auth" content="v3"><style>html.gate body{visibility:hidden}
 /* ===== Frost Navy Auth: logout + date (landing & workspace) ===== */
 .fn-out{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#e6f1ff;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;cursor:pointer;white-space:nowrap;flex:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .2s,border-color .2s}
@@ -399,7 +410,7 @@ const LOGIN_URL = 'login.html';
       const addUpgrade = () => {
         const a = document.createElement('a');
         a.href = LOGIN_URL + '#plans';
-        a.style.cssText = 'position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;padding:10px 18px;border-radius:999px;background:#dff1ff;color:#0a192f;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 8px 24px #0006';
+        a.style.cssText = 'position:fixed;left:16px;bottom:calc(160px + env(safe-area-inset-bottom,0px));z-index:50;padding:10px 18px;border-radius:999px;background:#dff1ff;color:#0a192f;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 8px 24px #0006';
         const label = () => a.textContent = (localStorage.getItem('lang') || 'en') === 'en' ? '⭐ Upgrade' : '⭐ خرید اشتراک';
         label(); new MutationObserver(label).observe(document.documentElement, {attributes: true, attributeFilter: ['lang', 'dir']});
         document.body.appendChild(a);
@@ -1167,6 +1178,121 @@ if(location.hash==='#review')setTimeout(()=>go('review'),700);
 (()=>{const sd=document.getElementById('snowDepth'),chk=()=>sd.classList.toggle('show',innerHeight+scrollY>=document.documentElement.scrollHeight-48);addEventListener('scroll',chk,{passive:true});addEventListener('resize',chk);setInterval(chk,700);chk();
 ['goal','testGoal','weekGoal','monthGoal'].forEach(id=>{const el=document.getElementById(id);el&&el.addEventListener('change',async()=>{if(!sb)return;const v=k=>+document.getElementById(k).value,row={daily_minutes:v('goal')||240,daily_tests:v('testGoal')||0,weekly_minutes:v('weekGoal')||1680,monthly_minutes:v('monthGoal')||7200};if(window.GOAL_ID){await sb.from('study_goals').update(row).eq('id',window.GOAL_ID)}else{const {data}=await sb.from('study_goals').insert(row).select().single();if(data)window.GOAL_ID=data.id}})});
 loadPlans();syncGoals()})();
+</script>
+<!-- دسته‌بندی منو و اهداف روزانه -->
+<style>
+#bnav .sc .ind,#bnav .sc [data-go=plan],#bnav .sc [data-go=review],#bnav .sc [data-go=timer],#bnav .sc [data-go=analytics],#bnav .sc [data-go=hist],#bnav .sc [data-go=tools],#bnav .sc [data-go=music],#bnav .sc [data-go=settings]{display:none!important}
+#bnav .sc{justify-content:space-around;-webkit-mask-image:none;mask-image:none}
+#bnav .sc button{flex:1;width:auto;min-width:0}
+#bnav .sc button.on{background:rgba(255,255,255,.2)}
+#bnav .sc [data-g]{position:relative}
+#navPop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:61;display:flex;gap:6px;padding:8px;border-radius:22px;background:rgba(12,28,52,.96);border:1px solid #ffffff33;box-shadow:0 12px 32px #0008}
+#navPop[hidden]{display:none}
+#navPop button{background:none;border:0;color:#e3eefc;font:inherit;font-size:13px;padding:10px 14px;border-radius:14px;cursor:pointer;white-space:nowrap}
+#navPop button:hover,#navPop button.on{background:rgba(255,255,255,.18)}
+.focusing #navPop{display:none!important}
+#tools .card:has([data-a=ta]){display:none}
+#goalsCard{margin-bottom:14px;padding:18px;border-radius:22px;background:rgba(12,28,52,.84);border:1px solid #ffffff22}
+#goalsCard .gi{display:flex;align-items:center;gap:10px;padding:8px 0}
+#goalsCard .gi span{flex:1;overflow-wrap:anywhere}
+#goalsCard .gi.done span{text-decoration:line-through;opacity:.6}
+#goalsCard input[type=checkbox]{width:20px;height:20px;flex:none}
+#goalsCard form{display:flex;gap:8px;margin-top:10px}
+#goalsCard form input{flex:1;min-width:0}
+</style>
+<script>
+(()=>{
+  const sc=document.querySelector('#bnav .sc'),dash=document.getElementById('dash');
+  if(!sc||!dash)return;
+  const en=()=>(localStorage.getItem('lang')||'en')==='en',T=(fa,e)=>en()?e:fa;
+  const btn=go=>sc.querySelector('[data-go='+go+']');
+
+  /* منوی دسته‌بندی‌شده */
+  const GROUPS=[['plan',['plan','review','timer'],'برنامه','Study'],['analytics',['analytics','hist'],'گزارش‌ها','Reports'],['settings',['tools','music','settings'],'بیشتر','More']];
+  const pop=document.createElement('div');pop.id='navPop';pop.hidden=true;document.body.appendChild(pop);
+  let open=null;
+  const close=()=>{pop.hidden=true;open=null};
+  const groups=GROUPS.map(([icon,items,fa,e])=>{
+    const b=document.createElement('button');b.type='button';b.dataset.g=icon;
+    b.innerHTML='<i></i><span></span>';
+    b.querySelector('i').innerHTML=btn(icon).querySelector('i').innerHTML;
+    sc.appendChild(b);
+    b.addEventListener('click',ev=>{
+      ev.stopPropagation();
+      if(open===b)return close();
+      open=b;pop.innerHTML='';
+      items.forEach(go=>{
+        const src=btn(go),x=document.createElement('button');x.type='button';
+        x.textContent=src.querySelector('span[data-en]').textContent;
+        x.classList.toggle('on',src.classList.contains('on'));
+        x.addEventListener('click',()=>{close();src.click()});
+        pop.appendChild(x);
+      });
+      pop.hidden=false;
+    });
+    return {b,items,fa,e};
+  });
+  document.addEventListener('click',ev=>{if(!pop.contains(ev.target))close()});
+  let busy=false;
+  const sync=()=>{
+    if(busy)return;busy=true;
+    groups.forEach(({b,items,fa,e})=>{
+      const label=b.querySelector('span'),text=T(fa,e);
+      if(label.textContent!==text)label.textContent=text;
+      b.classList.toggle('on',items.some(go=>btn(go).classList.contains('on')));
+    });
+    /* نشان تعداد مرور روی دسته‌ی برنامه */
+    const src=btn('review').querySelector('.rv-badge'),first=groups[0].b;
+    let badge=first.querySelector('.rv-badge');
+    if(src){
+      if(!badge){badge=document.createElement('em');badge.className='rv-badge';first.appendChild(badge)}
+      if(badge.textContent!==src.textContent)badge.textContent=src.textContent;
+    }else if(badge)badge.remove();
+    queueMicrotask(()=>busy=false);
+  };
+  new MutationObserver(sync).observe(sc,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
+  sync();
+
+  /* اهداف روزانه (جدول study_todos) */
+  const card=document.createElement('div');card.id='goalsCard';
+  card.innerHTML='<h3></h3><div id="goalsList"></div><form><input id="goalInput" maxlength="200" autocomplete="off"><button class="btn sm" type="submit"></button></form>';
+  dash.prepend(card);
+  const list=card.querySelector('#goalsList'),input=card.querySelector('input'),form=card.querySelector('form');
+  const fail=()=>toast(T('ذخیره نشد، دوباره تلاش کنید','Could not save, try again'));
+  const after=async({error})=>{if(error)fail();await load_();if(typeof loadSide==='function')loadSide()};
+  let seq=0;
+  async function load_(){
+    if(!sb||!window.UID)return;
+    const n=++seq;
+    const {data,error}=await sb.from('study_todos').select('id,title,done').eq('day',TODAY).order('created_at');
+    if(n!==seq||error)return;
+    card.querySelector('h3').textContent='🎯 '+T('اهداف امروز','Today’s goals');
+    input.placeholder=T('یک هدف بنویس...','Write a goal...');
+    form.querySelector('button').textContent=T('افزودن','Add');
+    list.innerHTML='';
+    data.forEach(g=>{
+      const row=document.createElement('div');row.className='gi'+(g.done?' done':'');
+      row.innerHTML='<input type="checkbox"><span></span><button type="button" class="btn del sm">✕</button>';
+      const box=row.querySelector('input');box.checked=g.done;
+      row.querySelector('span').textContent=g.title;
+      box.addEventListener('change',async()=>after(await sb.from('study_todos').update({done:box.checked}).eq('id',g.id)));
+      row.querySelector('button').addEventListener('click',async()=>{if(confirm(T('حذف شود؟','Delete?')))after(await sb.from('study_todos').delete().eq('id',g.id))});
+      list.appendChild(row);
+    });
+    if(!data.length)list.textContent=T('هنوز هدفی ننوشته‌ای.','No goals yet.');
+  }
+  form.addEventListener('submit',async ev=>{
+    ev.preventDefault();
+    const title=input.value.trim();if(!title||!sb)return;
+    input.value='';
+    const res=await sb.from('study_todos').insert({day:TODAY,title});
+    if(res.error)input.value=title;
+    after(res);
+  });
+  addEventListener('fn-auth',load_);
+  new MutationObserver(()=>{if(!dash.classList.contains('hide'))load_()}).observe(dash,{attributes:true,attributeFilter:['class']});
+  load_();
+})();
 </script>
 </body>
 </html>
