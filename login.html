@@ -158,6 +158,8 @@ input.has-eye{padding-inline-end:46px}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 #tgBtn[hidden]{display:none}
 </style>
+<link rel="icon" href="assets/Logo.png">
+<meta name="theme-color" content="#0a192f">
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div><canvas id="fx" aria-hidden="true"></canvas>
@@ -323,7 +325,7 @@ const Auth=(()=>{
 /* ---------- state & helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 let lang="en",mode="signin",busy=false;
-try{const s=localStorage.getItem("frostnavy.lang");if(s&&T[s])lang=s}catch(e){}
+try{const s=localStorage.getItem("frostnavy.lang")||localStorage.getItem("lang");if(s&&T[s])lang=s}catch(e){}
 const t=k=>T[lang][k],isRtl=()=>lang==="fa";
 const card=$("#card"),panels=$("#panels"),status=$("#status"),plans=$("#plans");
 
@@ -362,7 +364,7 @@ function switchLang(next){
   });
   langGhosts=ghosts;
   card.classList.add("swap");               // placeholderها نامرئی می‌شوند
-  lang=next;try{localStorage.setItem("frostnavy.lang",lang)}catch(e){}
+  lang=next;try{localStorage.setItem("frostnavy.lang",lang);localStorage.setItem("lang",lang)}catch(e){}
   applyLang();
   /* در همان فریم: شبح‌ها متن قدیمی را نگه می‌دارند و متن جدید نامرئی است، پس پرش دیده نمی‌شود */
   const fresh=$$("[data-i18n],[data-key]",root).filter(e=>e.offsetParent);

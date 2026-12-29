@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://3di-io.github.io/Academic/assets/Logo.png">
 <meta property="og:image:alt" content="لوگوی Frost Navy">
 <meta name="twitter:card" content="summary">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0a192f"><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0a192f"><link rel="icon" href="assets/Logo.png"><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <meta name="fn-auth" content="v3"><style>html.gate body{visibility:hidden}
 /* ===== Frost Navy Auth: logout + date (landing & workspace) ===== */
 .fn-out{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 13px;border-radius:99px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#e6f1ff;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;cursor:pointer;white-space:nowrap;flex:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .2s,border-color .2s}
@@ -367,7 +367,7 @@ html.enter #app>section:not(.hide){animation:fnRiseSm .75s cubic-bezier(.22,.8,.
 </div>
 <div class="toast hide" id="toast"></div>
 </div></div>
-<footer class="footer"><div class="container"><p class="foot-tag" dir="ltr" data-en="Frost Navy | Your safe home" data-fa="Frost Navy | &lt;span dir=&quot;rtl&quot;&gt;خانه‌ی امن شما&lt;/span&gt;">Frost Navy | Your safe home</p></div></footer>
+<footer class="footer"><div class="container"><p class="foot-tag" dir="ltr" data-en="Frost Navy | Your safe home" data-fa="Frost Navy | خانه‌ی امن شما">Frost Navy | Your safe home</p></div></footer>
 <script>
 /* ===== تنظیمات سوپابیس ===== */
 const CFG = {url: 'https://gmqttymxiaaqhfvvzxhe.supabase.co', key: 'sb_publishable_tq5cNQcDJaJfl2pgfH6r6g_LbB0HVuM'};
@@ -433,7 +433,7 @@ let LOGS = [], RNG = 14, EDIT = null, tt; let timerSec=0,timerInt=null,timerRunn
 let PLANS=JSON.parse(localStorage.getItem('studyPlans')||'[]');
 let FORM_ROWS = [];
 
-function toast(t) {const e = $('#toast'); e.textContent = t; e.classList.remove('hide'); clearTimeout(tt); tt = setTimeout(() => e.classList.add('hide'), 2600)}
+function toast(t) {const e = $('#toast'), bad = /ناموفق|نشد|خطا|fail|could not|error/i.test(t); e.textContent = bad ? t + '  ✕' : t; e.onclick = () => e.classList.add('hide'); e.classList.remove('hide'); clearTimeout(tt); if (!bad) tt = setTimeout(() => e.classList.add('hide'), 1800)}
 
 /* ===== شروع ===== */
 async function start() {
@@ -587,7 +587,7 @@ $('#days').onclick = async e => {
   }
   if (dl) {
     if (!sb) return; const r = LOGS.find(x => x.id === dl.dataset.d); if (!confirm('گزارش «' + r.subject + '» حذف شود؟')) return;
-    const {error} = await sb.from('study_logs').delete().eq('id', r.id); if (error) return toast('حذف نشد');
+    const {error} = await sb.from('study_logs').delete().eq('id', r.id); if (error) return toast('حذف نشد'); offerUndo('study_logs', [r], async () => { await load(); notify({action: 'insert', day: r.day}) });
     toast('حذف شد'); notify({action: 'delete', day: r.day}).then(ok => { if (!ok) toast('اطلاع تلگرام ناموفق بود') }); load();
   }
 };
@@ -634,7 +634,7 @@ $('#f').onsubmit = async e => {
 };
 $('#planForm').onsubmit=async e=>{e.preventDefault();const p={plan_date:$('#pd').value,plan_time:$('#pt').value||null,subject:$('#ps').value.trim(),topic:$('#pp').value.trim()||null,minutes:+$('#pm').value||60};if(sb){const {error}=await sb.from('study_plans').insert(p);if(error)return toast('ناموفق: '+error.message);await loadPlans()}else{PLANS.push({day:p.plan_date,time:p.plan_time||'',subject:p.subject,topic:p.topic||'',minutes:p.minutes,done:false});savePlans()}e.target.reset();$('#pd').value=TODAY;toast('به برنامه اضافه شد')};
 $('#plans').onclick=async e=>{const b=e.target.closest('[data-plan]');if(!b)return;const q=PLANS[+b.dataset.plan];q.done=!q.done;if(sb&&q.id){await sb.from('study_plans').update({done:q.done}).eq('id',q.id);await loadPlans()}else savePlans()};
-$('#clearPlans').onclick=async()=>{if(sb){await sb.from('study_plans').delete().eq('done',true);await loadPlans()}else{PLANS=PLANS.filter(x=>!x.done);savePlans()}toast('برنامه‌های انجام‌شده پاک شدند')};
+$('#clearPlans').onclick=async()=>{if(!confirm('برنامه‌های انجام‌شده پاک شوند؟'))return;if(sb){const {data:old,error}=await sb.from('study_plans').select('*').eq('done',true);if(error)return toast('حذف نشد');const res=await sb.from('study_plans').delete().eq('done',true);if(res.error)return toast('حذف نشد');await loadPlans();if(old.length)offerUndo('study_plans',old,loadPlans)}else{PLANS=PLANS.filter(x=>!x.done);savePlans()}toast('برنامه‌های انجام‌شده پاک شدند')};
 $('#copyWeekly').onclick=()=>{navigator.clipboard?.writeText(trT(window._weeklyText||'')).then(()=>toast('گزارش کپی شد')).catch(()=>toast('کپی خودکار در این مرورگر در دسترس نیست'))}; $('#startTimer').onclick=timerStart; $('#pauseTimer').onclick=timerPause; $('#resetTimer').onclick=timerReset; $('#stopTimer').onclick=timerStop; updateClock();
 
 /* پیام تلگرام */
@@ -690,7 +690,7 @@ $('#tools').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const 
 if(a==='csv')return exportCsv();if(a==='bk')return dl('backup-'+TODAY+'.json',JSON.stringify({v:1,logs:LOGS,side:SIDE,plans:PLANS,goals:goals()}),'application/json');if(!sb)return;
 if(a==='ta'){if(v('tdi'))wr(sb.from('study_todos').insert({day:TODAY,title:v('tdi')}))}
 else if(a==='td')wr(sb.from('study_todos').update({done:b.checked}).eq('id',id))
-else if(a==='dd'){if(confirm('حذف شود؟'))wr(sb.from(b.dataset.t).delete().eq('id',id))}
+else if(a==='dd'){if(confirm('حذف شود؟')){const tb=b.dataset.t;sb.from(tb).select('*').eq('id',id).then(async({data})=>{await wr(sb.from(tb).delete().eq('id',id));const {data:left,error}=await sb.from(tb).select('id').eq('id',id);if(!error&&!left.length&&data&&data.length)offerUndo(tb,data,loadSide)})}}
 else if(a==='ea'){if(v('ers'))wr(sb.from('study_errors').insert({day:TODAY,subject:v('ers'),topic:v('ert')||null,reason:$('#erz').value,note:v('ern')||null}))}
 else if(a==='er')wr(sb.from('study_errors').update({reviewed:true}).eq('id',id))
 else if(a==='rv')wr(sb.from('study_reviews').update({done:true}).eq('id',id))
@@ -737,7 +737,7 @@ let navLang=null;
 function navFade(l){const NL=[...document.querySelectorAll('#bnav span[data-en]')],set=()=>NL.forEach(e=>e.textContent=l==='fa'?e.dataset.fa:e.dataset.en);
  if(navLang===null||navLang===l){navLang=l;set();return}navLang=l;NL.forEach(e=>e.classList.add('lf'));
  setTimeout(()=>{set();NL.forEach(e=>{e.classList.add('up');e.classList.remove('lf');requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.remove('up')))})},230)}
-function applyLang(l){currentLang=l;document.documentElement.lang=l;document.body.dir=l==='fa'?'rtl':'ltr';localStorage.setItem('lang',l);document.querySelectorAll('[data-en]:not(#bnav *)').forEach(e=>e.innerHTML=l==='fa'?e.dataset.fa:e.dataset.en);navFade(l);document.getElementById('langBtn').textContent=l==='fa'?'EN':'FA';wsLang()}
+function applyLang(l){currentLang=l;document.documentElement.lang=l;document.body.dir=l==='fa'?'rtl':'ltr';localStorage.setItem('lang',l);localStorage.setItem('frostnavy.lang',l);document.documentElement.dir=l==='fa'?'rtl':'ltr';document.querySelectorAll('[data-en]:not(#bnav *)').forEach(e=>e.innerHTML=l==='fa'?e.dataset.fa:e.dataset.en);navFade(l);document.getElementById('langBtn').textContent=l==='fa'?'EN':'FA';wsLang()}
 document.getElementById('langBtn').onclick=()=>applyLang(currentLang==='en'?'fa':'en');applyLang(currentLang);
 /* بارش برف: سبک، با یک مسیر در هر فریم، متوقف در تب پنهان */
 (()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.getElementById('snow'),x=c.getContext('2d');let W,H,on=true;const F=[],N=Math.round((innerWidth<700?32:70)*((navigator.hardwareConcurrency||8)<=4?.6:1));
@@ -1270,7 +1270,7 @@ loadPlans();syncGoals()})();
   async function load_(){
     if(!sb||!window.UID)return;
     const n=++seq;
-    const {data,error}=await sb.from('study_todos').select('id,title,done').eq('day',TODAY).order('created_at');
+    const {data,error}=await sb.from('study_todos').select('*').eq('day',TODAY).order('created_at');
     if(n!==seq||error)return;
     card.querySelector('h3').textContent='🎯 '+T('اهداف امروز','Today’s goals');
     input.placeholder=T('یک هدف بنویس...','Write a goal...');
@@ -1282,7 +1282,7 @@ loadPlans();syncGoals()})();
       const box=row.querySelector('input');box.checked=g.done;
       row.querySelector('span').textContent=g.title;
       box.addEventListener('change',async()=>after(await sb.from('study_todos').update({done:box.checked}).eq('id',g.id)));
-      row.querySelector('button').addEventListener('click',async()=>{if(confirm(T('حذف شود؟','Delete?')))after(await sb.from('study_todos').delete().eq('id',g.id))});
+      row.querySelector('button').addEventListener('click',async()=>{if(confirm(T('حذف شود؟','Delete?'))){const res=await sb.from('study_todos').delete().eq('id',g.id);await after(res);if(!res.error)offerUndo('study_todos',[g],async()=>{await load_();loadSide()})}});
       list.appendChild(row);
     });
     if(!data.length)list.textContent=T('هنوز هدفی ننوشته‌ای.','No goals yet.');
@@ -1373,5 +1373,40 @@ loadPlans();syncGoals()})();
 #ws .top .tbl h1{flex:none}
 #ws .top .uactions .chip{direction:rtl;unicode-bidi:plaintext}
 </style>
+<style>
+#toast{bottom:calc(170px + env(safe-area-inset-bottom,0px))!important;top:auto!important;z-index:80!important;cursor:pointer}
+#undoBar,#netBar{position:fixed;left:50%;transform:translateX(-50%);z-index:81;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:16px;background:rgba(17,34,64,.97);color:#e6f1ff;border:1px solid #ffffff2a;font-size:14px}
+#undoBar{bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+#netBar{top:calc(10px + env(safe-area-inset-top,0px));border-color:#ff9d9d88}
+#undoBar[hidden],#netBar[hidden]{display:none}
+#undoBar button{background:none;border:0;color:#64ffda;font:inherit;font-weight:700;cursor:pointer}
+.first-report{display:block;margin:10px auto}
+</style>
+<script>
+(()=>{
+  const en=()=>(localStorage.getItem('lang')||'en')==='en',T=(fa,e)=>en()?e:fa;
+  const bar=id=>{const d=document.createElement('div');d.id=id;d.hidden=true;document.body.appendChild(d);return d};
+  const undo=bar('undoBar'),net=bar('netBar');
+  let timer;
+  window.offerUndo=(table,rows,done)=>{
+    undo.innerHTML='<span></span><button type="button"></button>';
+    undo.querySelector('span').textContent=T('حذف شد','Deleted');
+    const b=undo.querySelector('button');b.textContent=T('برگشت','Undo');
+    b.onclick=async()=>{b.disabled=true;const {error}=await sb.from(table).insert(rows);undo.hidden=true;if(error)return toast(T('برگشت ناموفق بود','Undo failed'));await done()};
+    undo.hidden=false;clearTimeout(timer);timer=setTimeout(()=>undo.hidden=true,7000);
+  };
+  const online=()=>{net.textContent=T('اینترنت قطع است؛ تغییرات تا وصل‌شدن ذخیره نمی‌شوند.','You are offline. Changes will not be saved.');net.hidden=navigator.onLine};
+  addEventListener('online',online);addEventListener('offline',online);online();
+  /* دکمه‌ی حالت خالی گزارش‌ها */
+  let queued=false;
+  const empty=()=>{queued=false;document.querySelectorAll('p.muted').forEach(p=>{
+    if(p.nextElementSibling?.classList.contains('first-report')||!/هنوز گزارشی ثبت نشده|No reports yet/.test(p.textContent))return;
+    const b=document.createElement('button');b.type='button';b.className='btn first-report';b.textContent=T('اولین گزارش را ثبت کن','Log your first report');
+    b.onclick=()=>document.querySelector('#bnav [data-go="add"]').click();p.after(b)})};
+  const ws=document.getElementById('ws');
+  if(ws)new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(empty)}}).observe(ws,{childList:true,subtree:true});
+  empty();
+})();
+</script>
 </body>
 </html>
