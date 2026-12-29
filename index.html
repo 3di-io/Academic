@@ -1346,7 +1346,10 @@ loadPlans();syncGoals()})();
     const music=make('tb-music',NOTE,'Music'),up=make('crown',CROWN,'Subscription');
     music.addEventListener('click',()=>document.getElementById('fab').click());
     up.addEventListener('click',ev=>{ev.stopPropagation();pop.hidden?show(up):pop.hidden=true});
-    out.before(music,up);
+    const bar=out.closest('.navbar,.top'),brand=bar.querySelector('.nav-brand,.ws-logo');
+    const left=document.createElement('span'),group=document.createElement('span');
+    left.className='tbl';group.className='tbg';group.append(up,music);
+    brand.before(left);left.append(brand,group);
   });
   const list=document.getElementById('trackList');
   if(list)new MutationObserver(()=>document.querySelectorAll('.tb-music').forEach(b=>b.classList.toggle('playing',!!player.playing))).observe(list,{childList:true});
@@ -1362,6 +1365,13 @@ loadPlans();syncGoals()})();
 /* پنجره‌های شیشه‌ای */
 #navPop,#subPop{background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(20,45,80,.42))!important;-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.24)!important;box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#navPop,#subPop{background:rgba(12,28,52,.96)!important}}
+</style>
+<style>
+.navbar,#ws .top{direction:ltr}
+.tbl{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.tbg{display:flex;align-items:center;gap:8px}
+#ws .top .tbl h1{flex:none}
+#ws .top .uactions .chip{direction:rtl;unicode-bidi:plaintext}
 </style>
 </body>
 </html>
