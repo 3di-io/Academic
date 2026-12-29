@@ -1343,17 +1343,25 @@ loadPlans();syncGoals()})();
     pop.style.left=Math.max(12,Math.min(innerWidth-pop.offsetWidth-12,r.left+r.width/2-pop.offsetWidth/2))+'px';
   };
   document.querySelectorAll('.navbar .fn-out,#ws .top .fn-out').forEach(out=>{
-    const music=make('music',NOTE,'Music'),up=make('crown',CROWN,'Subscription');
+    const music=make('tb-music',NOTE,'Music'),up=make('crown',CROWN,'Subscription');
     music.addEventListener('click',()=>document.getElementById('fab').click());
     up.addEventListener('click',ev=>{ev.stopPropagation();pop.hidden?show(up):pop.hidden=true});
     out.before(music,up);
   });
   const list=document.getElementById('trackList');
-  if(list)new MutationObserver(()=>document.querySelectorAll('.tb.music').forEach(b=>b.classList.toggle('playing',!!player.playing))).observe(list,{childList:true});
+  if(list)new MutationObserver(()=>document.querySelectorAll('.tb-music').forEach(b=>b.classList.toggle('playing',!!player.playing))).observe(list,{childList:true});
   document.addEventListener('click',ev=>{if(!pop.contains(ev.target))pop.hidden=true});
   addEventListener('keydown',ev=>{if(ev.key==='Escape'){pop.hidden=true;const n=document.getElementById('navPop');if(n&&!n.hidden)document.body.click()}});
   addEventListener('scroll',()=>pop.hidden=true,{passive:true});
 })();
 </script>
+<style>
+/* حباب گرد منو، بدون سایه‌ی بیرونی که بریده و مربعی می‌شد */
+#bnav .sc button,#bnav .sc button.on{background:none!important;box-shadow:none!important;text-shadow:none!important;border-radius:999px}
+#bnav .ind{border-radius:999px!important;background:radial-gradient(ellipse at 50% 0,rgba(190,225,255,.34),rgba(140,195,255,.12) 75%)!important;box-shadow:inset 0 0 0 1px rgba(200,230,255,.28),inset 0 0 14px rgba(140,195,255,.35)!important}
+/* پنجره‌های شیشه‌ای */
+#navPop,#subPop{background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(20,45,80,.42))!important;-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.24)!important;box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#navPop,#subPop{background:rgba(12,28,52,.96)!important}}
+</style>
 </body>
 </html>
