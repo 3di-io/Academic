@@ -160,6 +160,18 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 </style>
 <link rel="icon" href="assets/Logo.png">
 <meta name="theme-color" content="#0a192f">
+<style>
+.steps{counter-reset:s;list-style:none;display:flex;gap:8px;width:100%;max-width:640px;margin:0 auto 18px;padding:0}
+.steps li{counter-increment:s;flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:13px;line-height:1.6;color:var(--muted);position:relative}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid rgba(190,225,255,.35);background:rgba(10,25,47,.6);font-weight:700;position:relative;z-index:1;transition:.3s}
+html[lang=fa] .steps li::before{content:counter(s,persian)}
+.steps li+li::after{content:"";position:absolute;top:16px;inset-inline-end:calc(50% + 22px);width:calc(100% - 36px);height:1px;background:rgba(190,225,255,.25)}
+.steps li[aria-current]{color:#fff}
+.steps li[aria-current]::before{border-color:#bfe3ff;box-shadow:0 0 14px rgba(140,195,255,.6)}
+.steps li.ok::before{content:"✓";background:#bfe3ff;color:#0a192f}
+#copyMsg{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;width:max-content;max-width:calc(100vw - 32px);padding:12px 22px;border-radius:14px;background:#e6f1ff;color:#0a192f;font-weight:700;font-size:15px;box-shadow:0 12px 30px #0007;opacity:0;pointer-events:none;transition:opacity .25s}
+#copyMsg.on{opacity:1}
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div><canvas id="fx" aria-hidden="true"></canvas>
@@ -209,6 +221,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 </section>
 <section class="plans" id="plans" hidden aria-labelledby="ptitle">
   <div class="ptop"><p class="status" id="pnotice" role="status" aria-live="polite"></p><h2 id="ptitle" data-i18n="plansTitle"></h2><p data-i18n="plansSub"></p></div>
+  <ol class="steps" id="steps">
+    <li aria-current="step"><span data-i18n="step1"></span></li><li><span data-i18n="step2"></span></li><li><span data-i18n="step3"></span></li></ol>
   <div class="frame"><div class="stack" id="stack" role="group" aria-labelledby="ptitle"></div></div>
   <div class="confirmbar"><button class="btn" id="trialBtn" type="button" hidden><span class="t" data-i18n="trialBtn"></span></button>
     <p class="status" id="trialNote" data-i18n="trialNote" hidden></p><button class="btn" id="confirm" type="button" disabled><span class="t" data-i18n="confirmTg"></span></button>
@@ -263,6 +277,8 @@ Object.assign(T.fa,{idLabel:"ایمیل",bad:"ایمیل یا رمز عبور د
 T.en.backApp="Back to the app";T.fa.backApp="بازگشت به سایت";
 Object.assign(T.en,{trialBtn:"Start your free week",trialNote:"Connect Telegram and press Start in the bot. One free week per Telegram account.",state_trial:"You can use Frost Navy free for one week."});
 Object.assign(T.fa,{trialBtn:"شروع یک هفته رایگان",trialNote:"تلگرام را وصل کنید و در ربات Start را بزنید. هر حساب تلگرام فقط یک هفته‌ی رایگان دارد.",state_trial:"می‌توانید یک هفته رایگان از Frost Navy استفاده کنید."});
+Object.assign(T.en,{step1:"Choose a plan",step2:"Copy the card number",step3:"Send the receipt on Telegram",copied:"Copied",copyFail:"Could not copy. Select the number and copy it manually."});
+Object.assign(T.fa,{step1:"انتخاب پلن",step2:"کپی شماره کارت",step3:"ارسال رسید در تلگرام",copied:"کپی شد",copyFail:"کپی نشد. شماره را انتخاب و دستی کپی کنید."});
 /* The brand name stays "Frost Navy" in both languages */
 T.fa.headline="به Frost Navy خوش آمدید";T.fa.footIn="تازه به Frost Navy آمده‌اید؟";
 T.en.footIn="New to Frost Navy?";
@@ -503,19 +519,36 @@ function render(anim){
 }
 function choose(id){
   if(chosen===id)return;
-  chosen=id;order=order.filter(x=>x!==id).concat(id);render(true);
+  chosen=id;order=order.filter(x=>x!==id).concat(id);render(true);markStep(1);
   confirmBtn.disabled=false;clearMsg(pstatus);
 }
 els.forEach(e=>{e.addEventListener("click",()=>choose(e.dataset.plan));e.addEventListener("keydown",ev=>{if(ev.target===e&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();choose(e.dataset.plan)}})});
 $$(".tg").forEach(a=>a.addEventListener("click",e=>e.stopPropagation()));
+/* مراحل پرداخت */
+const stepEls=$$("#steps li"),doneSteps=new Set();
+function markStep(n){
+  doneSteps.add(n);
+  const next=stepEls.findIndex((_,i)=>!doneSteps.has(i+1));
+  stepEls.forEach((li,i)=>{li.classList.toggle("ok",doneSteps.has(i+1));i===next?li.setAttribute("aria-current","step"):li.removeAttribute("aria-current")});
+}
+const copyMsg=document.createElement("div");copyMsg.id="copyMsg";copyMsg.setAttribute("role","status");copyMsg.setAttribute("aria-live","polite");document.body.appendChild(copyMsg);
+let copyTimer;
 $$(".copy").forEach(b=>b.addEventListener("click",async e=>{
   e.stopPropagation();
-  try{await navigator.clipboard.writeText(CARD_NO)}catch(_){const ta=document.createElement("textarea");ta.value=CARD_NO;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove()}
-  b.classList.add("done");setTimeout(()=>b.classList.remove("done"),1400);
+  let ok=true;
+  try{await navigator.clipboard.writeText(CARD_NO)}catch(_){
+    const ta=document.createElement("textarea");ta.value=CARD_NO;document.body.appendChild(ta);ta.select();
+    try{ok=document.execCommand("copy")}catch(_){ok=false}ta.remove();
+  }
+  clearTimeout(copyTimer);copyMsg.textContent="";
+  requestAnimationFrame(()=>{copyMsg.textContent=ok?"✓ "+t("copied"):t("copyFail");copyMsg.classList.add("on")});
+  copyTimer=setTimeout(()=>copyMsg.classList.remove("on"),ok?2500:6000);
+  if(ok){markStep(2);b.classList.add("done");setTimeout(()=>b.classList.remove("done"),2500)}
 }));
 
 confirmBtn.addEventListener("click", async () => {
   if (!chosen || confirmBtn.disabled) return;
+  markStep(3);
   /* تب تلگرام قبل از await باز می‌شود تا مرورگر موبایل آن را مسدود نکند */
   const tgWin = window.open("about:blank", "_blank");
   confirmBtn.disabled = true;

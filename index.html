@@ -1328,7 +1328,7 @@ loadPlans();syncGoals()})();
   /* دکمه‌ی حالت خالی گزارش‌ها */
   let queued=false;
   const empty=()=>{queued=false;document.querySelectorAll('p.muted').forEach(p=>{
-    if(p.nextElementSibling?.classList.contains('first-report')||!/هنوز گزارشی ثبت نشده|No reports yet/.test(p.textContent))return;
+    if(p.nextElementSibling?.classList.contains('first-report')||!/هنوز گزارشی ثبت نشده|No reports yet|تاریخچه‌ات پس از اولین گزارش|Your history/.test(p.textContent))return;
     const b=document.createElement('button');b.type='button';b.className='btn first-report';b.textContent=T('اولین گزارش را ثبت کن','Log your first report');
     b.onclick=()=>document.querySelector('#bnav [data-go="add"]').click();p.after(b)})};
   const ws=document.getElementById('ws');
@@ -1447,153 +1447,160 @@ body.calm .flake{display:none}
   addEventListener('online',flush);addEventListener('fn-auth',flush);flush();
 })();
 </script>
-<!-- داک کریستالی -->
+<!-- داک و جزیره‌ی شناور -->
 <style>
-#bnav{visibility:hidden!important;pointer-events:none}
-#bnav *{visibility:hidden!important}
-#dock{position:fixed;z-index:60;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;translate:-50% 0;width:min(440px,calc(100% - 20px));display:flex;align-items:center;justify-content:space-between;direction:rtl;padding:8px;border-radius:99px;background:linear-gradient(160deg,rgba(215,240,255,.16),rgba(190,227,255,.04) 55%,rgba(190,227,255,.09));-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);border:1px solid rgba(220,242,255,.34);box-shadow:0 16px 40px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.55),inset 0 -10px 22px rgba(160,210,255,.08);transition:transform .35s}
-#dock.small{transform:scale(.9) translateY(8px)}
-#dock button{font:inherit;background:none;border:0;cursor:pointer;color:#cfe0f7;text-shadow:0 1px 4px rgba(0,0,0,.7)}
-#dock svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
-#dock .item{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;height:48px;min-width:48px;padding:0 12px;border-radius:99px}
-#dock .item span{max-width:0;overflow:hidden;white-space:nowrap;font-size:13px;font-weight:700;transition:max-width .55s,margin .55s}
-#dock .item[aria-current=page]{color:#fff}
-#dock .item[aria-current=page] span{max-width:90px;margin-inline-start:8px}
-#dock .bub{position:absolute;left:0;top:0;border-radius:99px;pointer-events:none;background:linear-gradient(180deg,rgba(225,244,255,.32),rgba(140,195,255,.1));box-shadow:inset 0 1px rgba(255,255,255,.5),inset 0 0 0 1px rgba(190,227,255,.3),inset 0 0 16px rgba(140,195,255,.35)}
-#dock .add{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:-30px;font-size:10px;font-weight:700;color:#fff}
-#dock .add i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;font-style:normal;background:linear-gradient(145deg,#e4f4ff,#6fb2f5);color:#08162b;box-shadow:0 0 0 5px rgba(190,227,255,.14),0 10px 28px rgba(111,178,245,.5)}
-#dock .add svg{filter:none}
-#dock .n{position:absolute;top:2px;inset-inline-end:2px;font-size:10px;font-style:normal;background:#ff7b7b;color:#fff;border-radius:99px;padding:0 5px;text-shadow:none}
-#subTabs{display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(190,227,255,.08);border:1px solid rgba(190,227,255,.16);margin:0 auto 16px;max-width:440px}
-#subTabs[hidden]{display:none}
-#subTabs button{flex:1;font:inherit;font-size:13px;background:none;border:0;color:#b7c9e6;padding:9px;border-radius:99px;cursor:pointer}
-#subTabs button[aria-selected=true]{background:rgba(190,227,255,.18);color:#fff}
-body.focusing #dock{display:none}
+#bnav,#bnav *{visibility:hidden!important;pointer-events:none}
+.navbar,#ws .top{display:none!important}
+body{padding-top:calc(78px + env(safe-area-inset-top,0px))!important}
+body.focusing #dock,body.focusing #islandWrap{display:none}
+.glass{background:linear-gradient(160deg,rgba(215,240,255,.17),rgba(190,227,255,.04) 55%,rgba(190,227,255,.09)),rgba(6,20,40,.5);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(200,232,255,.38);box-shadow:0 14px 34px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.4)}
+#dock{position:fixed;z-index:60;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;translate:-50% 0;width:min(440px,calc(100% - 16px));display:flex;direction:rtl;justify-content:space-between;align-items:center;padding:6px;border-radius:32px}
+#dock button{font:inherit;background:none;border:0;cursor:pointer;color:#e3eefc;text-shadow:0 1px 4px rgba(0,0,0,.8);font-size:11px;font-weight:500}
+#dock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#dock .item{position:relative;z-index:1;flex:1;min-width:0;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;border-radius:26px;white-space:nowrap}
+#dock .item[aria-current=page]{color:#fff;font-weight:800}
+#dock .bub{position:absolute;left:0;top:0;border-radius:26px;pointer-events:none;background:linear-gradient(180deg,rgba(225,244,255,.34),rgba(140,195,255,.14));box-shadow:inset 0 1px rgba(255,255,255,.5),inset 0 0 0 1px rgba(190,227,255,.34),inset 0 0 16px rgba(140,195,255,.35)}
+#dock .add{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:-28px;padding:0;white-space:nowrap}
+#dock .add i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;font-style:normal;background:linear-gradient(145deg,#e4f4ff,#6fb2f5);color:#08162b;text-shadow:none;box-shadow:0 0 0 5px rgba(190,227,255,.14),0 10px 26px rgba(111,178,245,.5)}
 @media(min-width:800px){
-body{padding-bottom:0!important;padding-right:92px!important}
-#dock{left:auto;right:16px;top:50%;bottom:auto;translate:0 -50%;width:66px;flex-direction:column;align-items:stretch;gap:10px;border-radius:30px;transition:width .35s}
-#dock:hover,#dock:focus-within{width:170px}
-#dock.small{transform:none}
-#dock .item{justify-content:flex-start}
-#dock .item span,#dock .item[aria-current=page] span{max-width:0;margin:0}
-#dock:hover .item span,#dock:focus-within .item span{max-width:100px;margin-inline-start:12px}
-#dock .add{margin:0;order:-1}
+body{padding-right:108px!important;padding-bottom:0!important}
+#dock{left:auto;right:14px;top:50%;bottom:auto;translate:0 -50%;width:82px;flex-direction:column;gap:8px}
+#dock .item{flex:none;width:100%;height:60px}
+#dock .add{flex:none;margin:0;order:-1}
 }
-@media(prefers-reduced-motion:reduce){#dock,#dock *{transition:none!important}}
+#islandWrap{position:fixed;z-index:80;top:calc(10px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+#islandWrap>*{pointer-events:auto}
+#island{direction:ltr;display:flex;align-items:center;gap:10px;min-height:56px;padding:7px 15px 7px 8px;border-radius:999px;color:#f2f8ff;cursor:pointer;font:inherit}
+#island:active{transform:scale(.97)}
+#island img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+#island strong{font-size:13px;letter-spacing:.14em;white-space:nowrap}
+#island .goal{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+#island .goal span{width:31px;height:31px;border-radius:50%;background:#0a2142;display:grid;place-items:center;font-size:10px;font-weight:800}
+#island .chev{font-size:16px;transition:transform .25s}
+#island[aria-expanded=true] .chev{transform:rotate(180deg)}
+#islandHint{margin-top:8px;padding:7px 14px;border-radius:12px;background:#e6f1ff;color:#0a192f;font-size:12px;font-weight:700}
+#islandPanel{margin-top:8px;width:min(440px,calc(100% - 24px));max-height:calc(100vh - 200px);overflow-y:auto;padding:14px;border-radius:24px;color:#eef6ff;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .22s,transform .22s,visibility .22s}
+#islandPanel.on{opacity:1;visibility:visible;transform:none}
+#islandPanel h4{margin:0 4px 10px;font-size:13px;color:#cfe0f7}
+#islandPanel .g{display:grid;gap:8px;margin-bottom:8px}
+#islandPanel .g2{grid-template-columns:1fr 1fr}
+#islandPanel .g3{grid-template-columns:repeat(3,1fr)}
+#islandPanel .g4{grid-template-columns:repeat(4,1fr);margin:0}
+#islandPanel button,#islandPanel a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px;border-radius:16px;border:1px solid rgba(200,232,255,.18);background:rgba(255,255,255,.07);color:inherit;font:inherit;font-size:13px;line-height:1.5;text-decoration:none;cursor:pointer}
+#islandPanel .g4>*{font-size:11px}
+#islandPanel a{color:#f3ddb0}
+#islandPanel button:hover,#islandPanel a:hover{background:rgba(255,255,255,.15)}
+#tools .card{opacity:1!important;visibility:visible!important;transform:none}
+.hero p,.hero h1{color:#fff;text-shadow:0 2px 12px rgba(3,10,24,.95)}
+@media(prefers-reduced-motion:reduce){#islandPanel{transition:none}}
 </style>
 <script>
 (()=>{
   const bnav=document.getElementById('bnav'),dash=document.getElementById('dash');
   if(!bnav||!dash)return;
   const src=go=>bnav.querySelector('[data-go="'+go+'"]');
-  const en=()=>(localStorage.getItem('lang')||'en')==='en',T=([fa,e])=>en()?e:fa;
-  const P={today:'<path d="M4 11l8-7 8 7v9H4z"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',rep:'<path d="M5 20v-7M12 20V4M19 20v-11"/>',home:'<path d="M12 3l2.5 6L21 12l-6.500 3L12 21l-2.500-6L3 12l6.500-3z"/>',add:'<path d="M12 5v14M5 12h14"/>'};
-  const G={today:{n:['میز کار','Desk'],v:['dash']},plan:{n:['مسیر','Roadmap'],v:['plan','review','timer']},rep:{n:['پیشرفت','Progress'],v:['analytics','hist']},home:{n:['خانه','Home'],v:['home']}};
-  const V={plan:['برنامه','Plan'],review:['مرور','Review'],timer:['تایمر','Timer'],analytics:['آمار','Stats'],hist:['تاریخچه','History'],tools:['ابزارها','Tools'],settings:['تنظیمات','Settings'],home:['معرفی','About']};
+  const en=()=>(localStorage.getItem('lang')||'en')==='en',T=(fa,e)=>en()?e:fa;
+  const P={home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',rep:'<path d="M5 20v-7M12 20V4M19 20v-11"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',today:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',add:'<path d="M12 5v14M5 12h14"/>'};
+  const G={home:{n:['خانه','Home'],v:['home']},rep:{n:['پیشرفت','Progress'],v:['analytics','hist']},add:{n:['ثبت مطالعه','Log study'],v:['add']},plan:{n:['مسیر','Roadmap'],v:['plan','review','timer']},today:{n:['میز کار','Desk'],v:['dash']}};
+  const V={plan:['برنامه','Plan'],review:['مرور','Review'],timer:['تایمر','Timer'],analytics:['آمار','Stats'],hist:['تاریخچه','History']};
+  const VIEWS=['dash','add','plan','timer','hist','tools','review','analytics','settings'];
   const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+P[k]+'</svg>';
-  const dock=document.createElement('nav');dock.id='dock';dock.setAttribute('aria-label','Main');
+  const dock=document.createElement('nav');dock.id='dock';dock.className='glass';
   const bub=document.createElement('i');bub.className='bub';bub.setAttribute('aria-hidden','true');
   const items={};
-  ['today','plan','add','rep','home'].forEach(k=>{
-    const b=document.createElement('button');b.type='button';
-    if(k==='add'){b.className='add';b.innerHTML='<i>'+icon('add')+'</i><span></span>';b.onclick=()=>src('add').click()}
-    else{b.className='item';b.innerHTML=icon(k)+'<span></span>';b.onclick=()=>src(G[k].v[0]).click()}
+  Object.keys(G).forEach(k=>{
+    const b=document.createElement('button');b.type='button';b.className=k==='add'?'add':'item';
+    b.innerHTML=(k==='add'?'<i>'+icon(k)+'</i>':icon(k))+'<span></span>';
+    b.onclick=()=>src(G[k].v[0]).click();
     items[k]=b;dock.appendChild(b);
   });
   dock.appendChild(bub);document.body.appendChild(dock);
   const tabs=document.createElement('div');tabs.id='subTabs';tabs.setAttribute('role','tablist');dash.before(tabs);
 
-  /* حباب آرام به سمت گزینه‌ی فعال سر می‌خورد */
+  /* حباب: تا رسیدن کامل به مقصد ادامه می‌دهد، حتی اگر صفحه سنگین باشد */
   let cur,bx,by,bw,bh,raf;
   function slide(){
     cancelAnimationFrame(raf);
-    const still=matchMedia('(prefers-reduced-motion:reduce)').matches,until=performance.now()+1300;
-    const step=()=>{
+    let prev=performance.now();const hold=prev+700;
+    const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const step=now=>{
       bub.style.opacity=cur?1:0;if(!cur)return;
       const x=cur.offsetLeft,y=cur.offsetTop,w=cur.offsetWidth,h=cur.offsetHeight;
-      if(bx===undefined||still){bx=x;by=y;bw=w;bh=h}
-      else{bx+=(x-bx)*.085;by+=(y-by)*.085;bw+=(w-bw)*.12;bh+=(h-bh)*.12}
-      const sx=Math.min(20,Math.abs(x-bx)*.2),sy=Math.min(20,Math.abs(y-by)*.2);
-      bub.style.width=bw+sx+'px';bub.style.height=bh+sy+'px';
-      bub.style.transform='translate('+(bx-sx/2)+'px,'+(by-sy/2)+'px)';
-      if(performance.now()<until)raf=requestAnimationFrame(step);
+      const k=1-Math.pow(.91,Math.max(0,now-prev)/16.7);prev=now;
+      if(bx===undefined||still){bx=x;by=y;bw=w;bh=h}else{bx+=(x-bx)*k;by+=(y-by)*k;bw+=(w-bw)*k;bh+=(h-bh)*k}
+      const far=Math.abs(x-bx)+Math.abs(y-by)+Math.abs(w-bw)>.6;
+      if(!far){bx=x;by=y;bw=w;bh=h}
+      bub.style.width=bw+'px';bub.style.height=bh+'px';bub.style.transform='translate('+bx+'px,'+by+'px)';
+      if(far||now<hold)raf=requestAnimationFrame(step);
     };
-    step();
+    step(prev);
   }
+
+  /* جزیره‌ی شناور */
+  const wrap=document.createElement('div');wrap.id='islandWrap';
+  wrap.innerHTML='<button type="button" id="island" class="glass" aria-expanded="false" aria-controls="islandPanel"><img src="assets/Logo.png" alt=""><strong>FROST NAVY</strong><i class="goal"><span></span></i><i class="chev" aria-hidden="true">⌄</i></button><div id="islandHint" hidden></div><div id="islandPanel" class="glass"></div>';
+  document.body.appendChild(wrap);
+  const island=wrap.querySelector('#island'),panel=wrap.querySelector('#islandPanel'),hint=wrap.querySelector('#islandHint');
+  const percent=()=>{try{return Math.min(100,Math.round(((byDay()[TODAY]||{m:0}).m)*100/goals().day))||0}catch{return 0}};
+  const num=n=>n.toLocaleString(en()?'en-US':'fa-IR');
+  const ring=()=>{const p=percent(),g=wrap.querySelector('.goal');g.style.background='conic-gradient(#a9d6ff 0 '+p+'%,rgba(255,255,255,.16) '+p+'% 100%)';g.firstChild.textContent=num(p)+(en()?'%':'٪')};
+  const setOpen=o=>{if(o)draw();panel.classList.toggle('on',o);island.setAttribute('aria-expanded',o)};
+  const go=(v,head)=>{src(v).click();if(head!==undefined)setTimeout(()=>{const h=document.querySelectorAll('#analytics h2,#analytics h3')[head];if(h)scrollTo({top:h.getBoundingClientRect().top+scrollY-90,behavior:'smooth'})},700)};
+  function draw(){
+    panel.dir=en()?'ltr':'rtl';panel.innerHTML='';
+    const h=document.createElement('h4');h.textContent=T('دسترسی سریع','Quick access');panel.appendChild(h);
+    const grid=cols=>{const d=document.createElement('div');d.className='g g'+cols;panel.appendChild(d);return d};
+    const add=(box,text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=()=>{setOpen(false);fn()};box.appendChild(b)};
+    const a=grid(2);
+    add(a,T('تایمر مطالعه','Study timer'),()=>go('timer'));
+    add(a,T('برنامه امروز','Today’s plan'),()=>go('plan'));
+    add(a,T('گزارش هفتگی','Weekly report'),()=>go('analytics',2));
+    add(a,T('تحلیل هوشمند','Smart insights'),()=>go('analytics',1));
+    const b=grid(3);
+    add(b,T('جعبه‌ابزار','Toolbox'),()=>go('tools'));
+    add(b,T('شخصی‌سازی','Customize'),()=>go('settings'));
+    add(b,player.playing?T('توقف موسیقی','Pause music'):T('موسیقی','Music'),()=>document.getElementById('fab').click());
+    const c=grid(4);
+    add(c,T('هدف‌ها ','Goals ')+num(percent())+(en()?'%':'٪'),()=>go('dash'));
+    add(c,en()?'فارسی':'EN',()=>document.getElementById('langBtn').click());
+    const s=document.createElement('a'),e=window.ACCESS_EXPIRES;s.href='login.html#plans';
+    s.textContent=T('اشتراک','Plan')+(e?' · '+num(Math.max(0,Math.ceil((new Date(e)-Date.now())/864e5)))+T(' روز','d'):'');
+    c.appendChild(s);
+    add(c,T('خروج','Sign out'),()=>document.querySelector('.fn-out').click());
+  }
+  island.addEventListener('click',()=>{localStorage.setItem('fn-island-seen','1');hint.hidden=true;setOpen(!panel.classList.contains('on'))});
+  document.addEventListener('click',e=>{if(!wrap.contains(e.target))setOpen(false)},true);
+  addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
+
   let last='';
   function sync(){
     const ws=document.getElementById('workspace');
     const v=ws.classList.contains('hide')?'home':(VIEWS.find(x=>!document.getElementById(x).classList.contains('hide'))||'dash');
+    const sig=v+'|'+en();if(sig===last)return;last=sig;
     const key=Object.keys(G).find(k=>G[k].v.includes(v));
-    const badge=src('review').querySelector('.rv-badge');
-    const sig=[v,en(),badge?badge.textContent:''].join('|');
-    if(sig===last)return;last=sig;
     for(const k in items){
-      const b=items[k],name=k==='add'?T(['ثبت مطالعه','Log study']):T(G[k].n);
+      const b=items[k],name=T(...G[k].n);
       b.querySelector('span').textContent=name;b.setAttribute('aria-label',name);
-      k===key?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+      k===key&&k!=='add'?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
     }
-    let n=items.plan.querySelector('.n');if(n)n.remove();
-    if(badge&&badge.textContent){n=document.createElement('em');n.className='n';n.textContent=badge.textContent;items.plan.appendChild(n)}
-    const views=key?G[key].v:[];
-    tabs.hidden=views.length<2;tabs.innerHTML='';
-    views.forEach(x=>{
-      const t=document.createElement('button');t.type='button';t.setAttribute('role','tab');
-      t.setAttribute('aria-selected',x===v);t.textContent=T(V[x]);t.onclick=()=>src(x).click();
-      tabs.appendChild(t);
-    });
-    cur=items[key]||null;slide();
+    const views=key&&G[key].v.length>1?G[key].v:[];
+    tabs.hidden=!views.length;tabs.innerHTML='';
+    views.forEach(x=>{const t=document.createElement('button');t.type='button';t.setAttribute('role','tab');t.setAttribute('aria-selected',x===v);t.textContent=T(...V[x]);t.onclick=()=>src(x).click();tabs.appendChild(t)});
+    cur=key&&key!=='add'?items[key]:null;
+    island.setAttribute('aria-label',T('باز کردن دسترسی سریع','Open quick access'));
+    hint.textContent=T('برای دسترسی سریع، روی جزیره بزن','Tap the island for quick access');
+    ring();slide();if(panel.classList.contains('on'))draw();
   }
-  const VIEWS=['dash','add','plan','timer','hist','tools','review','analytics','settings'];
   const watch=new MutationObserver(sync);
   ['workspace',...VIEWS].forEach(id=>watch.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']}));
   watch.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  new MutationObserver(sync).observe(bnav,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
-  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['dir','class']});
+  watch.observe(document.body,{attributes:true,attributeFilter:['dir']});
+  const mr=document.getElementById('miniRing');if(mr)new MutationObserver(ring).observe(mr,{childList:true});
   addEventListener('resize',slide);
-  dock.addEventListener('transitionend',slide);
-  let y0=0;addEventListener('scroll',()=>{dock.classList.toggle('small',scrollY>y0&&scrollY>40);y0=scrollY},{passive:true});
+  hint.hidden=!!localStorage.getItem('fn-island-seen');
   sync();
 })();
 </script>
-<!-- منوی همبرگری -->
-<style>
-.tbg{display:none!important}
-#burger.ending{border-color:#ffd98a;box-shadow:0 0 16px rgba(255,217,138,.7)}
-#drawer{position:fixed;z-index:75;left:12px;top:calc(72px + env(safe-area-inset-top,0px));width:min(270px,calc(100vw - 24px));padding:10px;border-radius:24px;background:linear-gradient(150deg,rgba(215,240,255,.18),rgba(20,45,80,.55));-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(220,242,255,.3);box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.4);color:#e6f1ff}
-#drawer[hidden]{display:none}
-#drawer button,#drawer a{display:flex;justify-content:space-between;width:100%;padding:13px 14px;border:0;border-radius:15px;background:none;color:inherit;font:inherit;text-align:start;text-decoration:none;cursor:pointer}
-#drawer button:hover,#drawer a:hover{background:rgba(255,255,255,.12)}
-#drawer a{color:#ffd98a;border-top:1px solid #ffffff1f}
-</style>
-<script>
-(()=>{
-  const en=()=>(localStorage.getItem('lang')||'en')==='en',T=(fa,e)=>en()?e:fa;
-  const go=v=>document.querySelector('#bnav [data-go="'+v+'"]').click();
-  const d=document.createElement('div');d.id='drawer';d.hidden=true;document.body.appendChild(d);
-  const days=()=>window.ACCESS_EXPIRES?Math.max(0,Math.ceil((new Date(window.ACCESS_EXPIRES)-Date.now())/864e5)):null;
-  const draw=()=>{
-    d.innerHTML='';d.dir=en()?'ltr':'rtl';
-    const row=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=()=>{d.hidden=true;fn()};d.appendChild(b)};
-    row(T('جعبه‌ابزار','Toolbox'),()=>go('tools'));
-    row(T('شخصی‌سازی','Customize'),()=>go('settings'));
-    row(player.playing?T('توقف موسیقی','Pause music'):T('پخش موسیقی','Play music'),()=>document.getElementById('fab').click());
-    const a=document.createElement('a'),n=days();a.href='login.html#plans';
-    a.textContent=T('اشتراک','Subscription')+(n===null?'':' · '+n.toLocaleString(en()?'en-US':'fa-IR')+T(' روز مانده',' days left'))+' · '+T('ارتقا','Upgrade');
-    d.appendChild(a);
-  };
-  const buttons=[];
-  document.querySelectorAll('.tbg').forEach(g=>{
-    const b=document.createElement('button');b.type='button';b.id=buttons.length?'':'burger';b.className='tb burger';b.setAttribute('aria-label','Menu');
-    b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
-    b.addEventListener('click',e=>{e.stopPropagation();if(d.hidden){draw();d.hidden=false}else d.hidden=true});
-    g.after(b);buttons.push(b);
-  });
-  const shine=()=>{const n=days();buttons.forEach(b=>b.style.borderColor=n!==null&&n>0&&n<3?'#ffd98a':'')};
-  addEventListener('fn-auth',shine);setTimeout(shine,3000);
-  document.addEventListener('click',e=>{if(!d.contains(e.target))d.hidden=true});
-  addEventListener('keydown',e=>{if(e.key==='Escape')d.hidden=true});
-})();
-</script>
+
 </body>
 </html>
