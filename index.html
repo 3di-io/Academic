@@ -1487,14 +1487,14 @@ body{padding-bottom:0!important;padding-right:92px!important}
   if(!bnav||!dash)return;
   const src=go=>bnav.querySelector('[data-go="'+go+'"]');
   const en=()=>(localStorage.getItem('lang')||'en')==='en',T=([fa,e])=>en()?e:fa;
-  const P={today:'<path d="M4 11l8-7 8 7v9H4z"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',rep:'<path d="M5 20v-7M12 20V4M19 20v-11"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',add:'<path d="M12 5v14M5 12h14"/>'};
-  const G={today:{n:['امروز','Today'],v:['dash']},plan:{n:['برنامه','Plan'],v:['plan','review','timer']},rep:{n:['گزارش','Reports'],v:['analytics','hist']},me:{n:['من','Me'],v:['tools','settings','home']}};
+  const P={today:'<path d="M4 11l8-7 8 7v9H4z"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',rep:'<path d="M5 20v-7M12 20V4M19 20v-11"/>',home:'<path d="M12 3l2.5 6L21 12l-6.500 3L12 21l-2.500-6L3 12l6.500-3z"/>',add:'<path d="M12 5v14M5 12h14"/>'};
+  const G={today:{n:['میز کار','Desk'],v:['dash']},plan:{n:['مسیر','Roadmap'],v:['plan','review','timer']},rep:{n:['پیشرفت','Progress'],v:['analytics','hist']},home:{n:['خانه','Home'],v:['home']}};
   const V={plan:['برنامه','Plan'],review:['مرور','Review'],timer:['تایمر','Timer'],analytics:['آمار','Stats'],hist:['تاریخچه','History'],tools:['ابزارها','Tools'],settings:['تنظیمات','Settings'],home:['معرفی','About']};
   const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+P[k]+'</svg>';
   const dock=document.createElement('nav');dock.id='dock';dock.setAttribute('aria-label','Main');
   const bub=document.createElement('i');bub.className='bub';bub.setAttribute('aria-hidden','true');
   const items={};
-  ['today','plan','add','rep','me'].forEach(k=>{
+  ['today','plan','add','rep','home'].forEach(k=>{
     const b=document.createElement('button');b.type='button';
     if(k==='add'){b.className='add';b.innerHTML='<i>'+icon('add')+'</i><span></span>';b.onclick=()=>src('add').click()}
     else{b.className='item';b.innerHTML=icon(k)+'<span></span>';b.onclick=()=>src(G[k].v[0]).click()}
@@ -1522,7 +1522,8 @@ body{padding-bottom:0!important;padding-right:92px!important}
   }
   let last='';
   function sync(){
-    const on=bnav.querySelector('button.on'),v=on?on.dataset.go:'';
+    const ws=document.getElementById('workspace');
+    const v=ws.classList.contains('hide')?'home':(VIEWS.find(x=>!document.getElementById(x).classList.contains('hide'))||'dash');
     const key=Object.keys(G).find(k=>G[k].v.includes(v));
     const badge=src('review').querySelector('.rv-badge');
     const sig=[v,en(),badge?badge.textContent:''].join('|');
@@ -1541,14 +1542,57 @@ body{padding-bottom:0!important;padding-right:92px!important}
       t.setAttribute('aria-selected',x===v);t.textContent=T(V[x]);t.onclick=()=>src(x).click();
       tabs.appendChild(t);
     });
-    cur=items[key]||(v==='add'?null:items.me);slide();
+    cur=items[key]||null;slide();
   }
+  const VIEWS=['dash','add','plan','timer','hist','tools','review','analytics','settings'];
+  const watch=new MutationObserver(sync);
+  ['workspace',...VIEWS].forEach(id=>watch.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']}));
+  watch.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   new MutationObserver(sync).observe(bnav,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
   new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['dir','class']});
   addEventListener('resize',slide);
   dock.addEventListener('transitionend',slide);
   let y0=0;addEventListener('scroll',()=>{dock.classList.toggle('small',scrollY>y0&&scrollY>40);y0=scrollY},{passive:true});
   sync();
+})();
+</script>
+<!-- منوی همبرگری -->
+<style>
+.tbg{display:none!important}
+#burger.ending{border-color:#ffd98a;box-shadow:0 0 16px rgba(255,217,138,.7)}
+#drawer{position:fixed;z-index:75;left:12px;top:calc(72px + env(safe-area-inset-top,0px));width:min(270px,calc(100vw - 24px));padding:10px;border-radius:24px;background:linear-gradient(150deg,rgba(215,240,255,.18),rgba(20,45,80,.55));-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(220,242,255,.3);box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.4);color:#e6f1ff}
+#drawer[hidden]{display:none}
+#drawer button,#drawer a{display:flex;justify-content:space-between;width:100%;padding:13px 14px;border:0;border-radius:15px;background:none;color:inherit;font:inherit;text-align:start;text-decoration:none;cursor:pointer}
+#drawer button:hover,#drawer a:hover{background:rgba(255,255,255,.12)}
+#drawer a{color:#ffd98a;border-top:1px solid #ffffff1f}
+</style>
+<script>
+(()=>{
+  const en=()=>(localStorage.getItem('lang')||'en')==='en',T=(fa,e)=>en()?e:fa;
+  const go=v=>document.querySelector('#bnav [data-go="'+v+'"]').click();
+  const d=document.createElement('div');d.id='drawer';d.hidden=true;document.body.appendChild(d);
+  const days=()=>window.ACCESS_EXPIRES?Math.max(0,Math.ceil((new Date(window.ACCESS_EXPIRES)-Date.now())/864e5)):null;
+  const draw=()=>{
+    d.innerHTML='';d.dir=en()?'ltr':'rtl';
+    const row=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=()=>{d.hidden=true;fn()};d.appendChild(b)};
+    row(T('جعبه‌ابزار','Toolbox'),()=>go('tools'));
+    row(T('شخصی‌سازی','Customize'),()=>go('settings'));
+    row(player.playing?T('توقف موسیقی','Pause music'):T('پخش موسیقی','Play music'),()=>document.getElementById('fab').click());
+    const a=document.createElement('a'),n=days();a.href='login.html#plans';
+    a.textContent=T('اشتراک','Subscription')+(n===null?'':' · '+n.toLocaleString(en()?'en-US':'fa-IR')+T(' روز مانده',' days left'))+' · '+T('ارتقا','Upgrade');
+    d.appendChild(a);
+  };
+  const buttons=[];
+  document.querySelectorAll('.tbg').forEach(g=>{
+    const b=document.createElement('button');b.type='button';b.id=buttons.length?'':'burger';b.className='tb burger';b.setAttribute('aria-label','Menu');
+    b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    b.addEventListener('click',e=>{e.stopPropagation();if(d.hidden){draw();d.hidden=false}else d.hidden=true});
+    g.after(b);buttons.push(b);
+  });
+  const shine=()=>{const n=days();buttons.forEach(b=>b.style.borderColor=n!==null&&n>0&&n<3?'#ffd98a':'')};
+  addEventListener('fn-auth',shine);setTimeout(shine,3000);
+  document.addEventListener('click',e=>{if(!d.contains(e.target))d.hidden=true});
+  addEventListener('keydown',e=>{if(e.key==='Escape')d.hidden=true});
 })();
 </script>
 </body>
