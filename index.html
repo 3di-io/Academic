@@ -1803,6 +1803,12 @@ body.focusing #todoPage{display:none}
 #islandRow{direction:ltr;display:flex;align-items:center;gap:8px}
 #upBtn{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 13px;border-radius:99px;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;color:#ffe3a3;border:1px solid rgba(255,217,138,.65);box-shadow:0 0 18px rgba(255,200,90,.28),inset 0 1px rgba(255,255,255,.3)}
 #upBtn[hidden]{display:none}
+/* اندازه‌ی ثابت در هر دو زبان */
+#islandWrap #island{gap:8px!important;padding:7px 12px 7px 8px!important;min-height:56px}
+#islandWrap #island img,#islandWrap #island .goal{width:40px!important;height:40px!important;flex:none}
+#islandWrap #island strong{font:700 12px/1 'Plus Jakarta Sans',Arial,sans-serif!important;letter-spacing:.1em!important;flex:none}
+#islandWrap #island .chev{font:400 16px/1 Arial,sans-serif;width:12px;flex:none}
+#upBtn{font-family:'Vazirmatn',Arial,sans-serif;justify-content:center;width:76px;padding:0!important;flex:none}
 @media(max-width:400px){#island{gap:7px!important;padding-right:10px!important}#island strong{font-size:11px!important;letter-spacing:.08em!important}}
 </style>
 <script>
@@ -1811,7 +1817,7 @@ body.focusing #todoPage{display:none}
   const row=document.createElement('div');row.id='islandRow';island.before(row);
   const up=document.createElement('a');up.id='upBtn';up.className='glass';up.href='login.html#plans';
   row.append(island,up);
-  const paint=()=>{const en=(localStorage.getItem('lang')||'en')==='en';up.textContent=en?'♛ Upgrade':'♛ ارتقا';up.hidden=!window.ACCESS_EXPIRES};
+  const paint=()=>{const en=(localStorage.getItem('lang')||'en')==='en';up.textContent=en?'♛ Upgrade':'♛ ارتقا';};
   new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang','class']});
   addEventListener('fn-auth',paint);paint();
   let n=0;const t=setInterval(()=>{paint();if(window.ACCESS_EXPIRES||++n>20)clearInterval(t)},500);
