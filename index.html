@@ -1201,9 +1201,7 @@ loadPlans();syncGoals()})();
     const n=++seq;
     const {data,error}=await sb.from('study_todos').select('*').eq('day',TODAY).order('created_at');
     if(n!==seq||error)return;
-    card.querySelector('h3').textContent='🎯 '+T('اهداف امروز','Today’s goals');
-    input.placeholder=T('یک هدف بنویس...','Write a goal...');
-    form.querySelector('button').textContent=T('افزودن','Add');
+    texts();
     list.innerHTML='';
     data.forEach(g=>{
       const row=document.createElement('div');row.className='gi'+(g.done?' done':'');
@@ -1214,7 +1212,7 @@ loadPlans();syncGoals()})();
       row.querySelector('button').addEventListener('click',async()=>{if(confirm(T('حذف شود؟','Delete?'))){const res=await sb.from('study_todos').delete().eq('id',g.id);await after(res);if(!res.error)offerUndo('study_todos',[g],async()=>{await load_();loadSide()})}});
       list.appendChild(row);
     });
-    if(!data.length)list.textContent=T('هنوز هدفی ننوشته‌ای.','No goals yet.');
+    if(!data.length)list.textContent=T('هنوز کاری ننوشته‌ای.','No tasks yet.');
   }
   form.addEventListener('submit',async ev=>{
     ev.preventDefault();
@@ -1225,6 +1223,10 @@ loadPlans();syncGoals()})();
     after(res);
   });
   addEventListener('fn-auth',load_);
+  window.loadGoals=()=>{texts();load_()};
+  function texts(){card.querySelector('h3').textContent=T('کارهای امروز','Today’s to-do');input.placeholder=T('یک کار بنویس...','Write a task...');form.querySelector('button').textContent=T('افزودن','Add')}
+  new MutationObserver(()=>window.loadGoals()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  texts();
   new MutationObserver(()=>{if(!dash.classList.contains('hide'))load_()}).observe(dash,{attributes:true,attributeFilter:['class']});
   load_();
 })();
@@ -1501,8 +1503,8 @@ body{padding-right:108px!important;padding-bottom:0!important}
   if(!bnav||!dash)return;
   const src=go=>bnav.querySelector('[data-go="'+go+'"]');
   const en=()=>(localStorage.getItem('lang')||'en')==='en',T=(fa,e)=>en()?e:fa;
-  const P={home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',rep:'<path d="M5 20v-7M12 20V4M19 20v-11"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',today:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',add:'<path d="M12 5v14M5 12h14"/>'};
-  const G={home:{n:['خانه','Home'],v:['home']},rep:{n:['آمار','Stats'],v:['analytics','hist']},add:{n:['ثبت مطالعه','Log study'],v:['add']},plan:{n:['برنامه و مرور','Plan & review'],v:['plan','review','timer']},today:{n:['میز کار','Desk'],v:['dash']}};
+  const P={home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',rep:'<path d="M5 20v-7M12 20V4M19 20v-11"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',tools:'<path d="M4 8h16v12H4zM9 8V5h6v3M4 13h16"/>',todo:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l1.500 1.500L12 8M8 16l1.500 1.500L12 15M15 10h2M15 17h2"/>',today:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',add:'<path d="M12 5v14M5 12h14"/>'};
+  const G={home:{n:['خانه','Home'],v:['home']},tools:{n:['جعبه‌ابزار','Toolbox'],v:['tools']},add:{n:['ثبت مطالعه','Log study'],v:['add']},todo:{n:['کارهای من','To-do'],v:['todo']},today:{n:['میز کار','Desk'],v:['dash','plan','review','timer','analytics','hist','settings']}};
   const V={plan:['برنامه','Plan'],review:['مرور','Review'],timer:['تایمر','Timer'],analytics:['آمار','Stats'],hist:['تاریخچه','History']};
   const VIEWS=['dash','add','plan','timer','hist','tools','review','analytics','settings'];
   const TI={plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',review:'<path d="M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 01-3 3H4"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',analytics:'<path d="M5 20v-7M12 20V4M19 20v-11"/>',hist:'<path d="M4 12a8 8 0 108-8 8 8 0 00-6 3M5 3v4h4M12 8v5l3 2"/>'};
@@ -1513,7 +1515,7 @@ body{padding-right:108px!important;padding-bottom:0!important}
   Object.keys(G).forEach(k=>{
     const b=document.createElement('button');b.type='button';b.className=k==='add'?'add':'item';
     b.innerHTML=(k==='add'?'<i>'+icon(k)+'</i>':icon(k))+'<span></span>';
-    b.onclick=()=>src(k==='plan'&&src('review').querySelector('.rv-badge')?'review':G[k].v[0]).click();
+    b.onclick=()=>{if(k==='todo')window.fnTodo.open();else{window.fnTodo?.close();src(G[k].v[0]).click()}};
     items[k]=b;dock.appendChild(b);
   });
   dock.appendChild(bub);document.body.appendChild(dock);
@@ -1569,7 +1571,7 @@ body{padding-right:108px!important;padding-bottom:0!important}
   let last='';
   function sync(){
     const ws=document.getElementById('workspace');
-    const v=ws.classList.contains('hide')?'home':(VIEWS.find(x=>!document.getElementById(x).classList.contains('hide'))||'dash');
+    const v=window.fnTodo?.isOpen()?'todo':ws.classList.contains('hide')?'home':(VIEWS.find(x=>!document.getElementById(x).classList.contains('hide'))||'dash');
     const sig=v+'|'+en();if(sig===last)return;last=sig;
     const key=Object.keys(G).find(k=>G[k].v.includes(v));
     for(const k in items){
@@ -1577,9 +1579,9 @@ body{padding-right:108px!important;padding-bottom:0!important}
       b.querySelector('span').textContent=name;b.setAttribute('aria-label',name);
       k===key&&k!=='add'?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
     }
-    const views=key&&G[key].v.length>1?G[key].v:[];
-    tabs.hidden=!views.length;tabs.innerHTML='';
-    views.forEach(x=>{const t=document.createElement('button');t.type='button';t.setAttribute('role','tab');t.setAttribute('aria-selected',x===v);t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+TI[x]+'</svg><span></span>';t.lastChild.textContent=T(...V[x]);t.onclick=()=>src(x).click();tabs.appendChild(t)});
+    const inner=['plan','review','timer','analytics','hist'].includes(v);
+    tabs.hidden=!inner;tabs.innerHTML='';
+    if(inner){const t=document.createElement('button');t.type='button';t.textContent=T('→ بازگشت به میز کار','← Back to desk');t.onclick=()=>src('dash').click();tabs.appendChild(t)}
     cur=key&&key!=='add'?items[key]:null;
     island.setAttribute('aria-label',T('باز کردن دسترسی سریع','Open quick access'));
     hint.textContent=T('برای دسترسی سریع، روی جزیره بزن','Tap the island for quick access');
@@ -1590,7 +1592,7 @@ body{padding-right:108px!important;padding-bottom:0!important}
   watch.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   watch.observe(document.body,{attributes:true,attributeFilter:['dir']});
   const mr=document.getElementById('miniRing');if(mr)new MutationObserver(ring).observe(mr,{childList:true});
-  addEventListener('resize',slide);
+  addEventListener('resize',slide);addEventListener('fn-todo',sync);
   hint.hidden=!!localStorage.getItem('fn-island-seen');
   if(!hint.hidden)setTimeout(()=>{hint.hidden=true;localStorage.setItem('fn-island-seen','1')},4000);
   sync();
@@ -1666,7 +1668,7 @@ body{padding-right:108px!important;padding-bottom:0!important}
       b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg></i><span><b></b><small></small></span>';
       b.querySelector('b').textContent=title;b.querySelector('small').textContent=text;b.onclick=fn;desk.appendChild(b);
     });
-    const tool=document.createElement('button');tool.type='button';tool.className='g tool';tool.textContent=T('جعبه‌ابزار','Toolbox');tool.onclick=()=>go('tools');desk.appendChild(tool);
+    
   }
   document.getElementById('ctaStart')?.addEventListener('click',()=>go('dash'));
   document.getElementById('ctaMore')?.addEventListener('click',()=>{const n=document.querySelector('#lp-body header.hero').nextElementSibling;if(n)n.scrollIntoView({behavior:'smooth'})});
@@ -1690,5 +1692,92 @@ body{padding-right:108px!important;padding-bottom:0!important}
 #subTabs button[aria-selected=true]{color:#fff;font-weight:800;border-color:rgba(190,227,255,.75);background:linear-gradient(180deg,rgba(225,244,255,.3),rgba(140,195,255,.14));box-shadow:inset 0 0 16px rgba(140,195,255,.35)}
 </style>
 <style>#hist>.card:has(#hstats){display:none}</style>
+<!-- صفحه‌ی کارهای من و پوستر هفته -->
+<style>
+#todoPage{position:fixed;inset:0;z-index:55;overflow-y:auto;padding:calc(90px + env(safe-area-inset-top,0px)) 16px 130px;color:#eef6ff;background:linear-gradient(rgba(6,19,42,.84),rgba(6,19,42,.92)),#0a192f url('assets/Background.png') center/cover}
+#todoPage[hidden]{display:none}
+#todoPage>div{max-width:560px;margin:auto}
+#todoPage h2{font-size:18px;margin:22px 0 10px}
+#todoPage .day,#todoPage #goalsCard{padding:16px;margin-bottom:10px;border-radius:22px;background:linear-gradient(160deg,rgba(215,240,255,.14),rgba(190,227,255,.05));border:1px solid rgba(200,232,255,.3)}
+#todoPage .day b{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+#todoPage .day p{margin:4px 0;font-size:14px;overflow-wrap:anywhere}
+#todoPage .day p.done{opacity:.6;text-decoration:line-through}
+#subTabs{display:block!important}
+#subTabs[hidden]{display:none!important}
+#subTabs button{display:inline-flex!important;flex-direction:row!important;min-height:44px!important;padding:8px 18px!important;border-radius:99px!important}
+body.focusing #todoPage{display:none}
+#todoPage #goalsCard form input{min-height:48px;padding:0 14px;border-radius:14px;font:inherit;color:#fff;background:rgba(190,227,255,.08);border:1px solid rgba(200,232,255,.32)}
+#todoPage #goalsCard form button{min-height:48px;padding:0 18px;border:0;border-radius:14px;font:inherit;font-weight:800;color:#08162b;background:linear-gradient(145deg,#e4f4ff,#6fb2f5);cursor:pointer}
+#todoPage #goalsCard .gi button{min-width:44px;min-height:44px;border:0;background:none;color:#ffb4b4;cursor:pointer}
+</style>
+<script>
+(()=>{
+  const en=()=>(localStorage.getItem('lang')||'en')==='en',T=(fa,e)=>en()?e:fa,num=n=>n.toLocaleString(en()?'en-US':'fa-IR');
+  const page=document.createElement('section');page.id='todoPage';page.hidden=true;
+  page.innerHTML='<div><h2></h2></div>';document.body.appendChild(page);
+  const box=page.firstChild,title=box.firstChild,card=document.getElementById('goalsCard');
+  if(card)box.insertBefore(card,title);
+  const hist=document.createElement('div');box.appendChild(hist);
+  async function history(){
+    title.textContent=T('تاریخچه‌ی کارها','To-do history');page.dir=en()?'ltr':'rtl';
+    if(!sb||!window.UID)return;
+    const {data,error}=await sb.from('study_todos').select('*').lt('day',TODAY).order('day',{ascending:false}).limit(300);
+    hist.innerHTML='';
+    if(error){hist.textContent=T('تاریخچه بارگذاری نشد.','Could not load history.');return}
+    const days={};(data||[]).forEach(x=>(days[x.day]||=[]).push(x));
+    Object.entries(days).forEach(([day,list])=>{
+      const d=document.createElement('div');d.className='day';
+      const head=document.createElement('b'),a=document.createElement('span'),c=document.createElement('span');
+      a.textContent=jl(day);c.textContent=num(list.filter(x=>x.done).length)+T(' از ',' of ')+num(list.length);head.append(a,c);d.appendChild(head);
+      list.forEach(x=>{const r=document.createElement('p');r.className=x.done?'done':'';r.textContent=(x.done?'✓ ':'○ ')+x.title;d.appendChild(r)});
+      hist.appendChild(d);
+    });
+    if(!hist.children.length)hist.textContent=T('هنوز تاریخچه‌ای نیست.','No history yet.');
+  }
+  const changed=()=>dispatchEvent(new Event('fn-todo'));
+  window.fnTodo={isOpen:()=>!page.hidden,open(){page.hidden=false;page.scrollTop=0;window.loadGoals?.();history();changed()},close(){if(page.hidden)return;page.hidden=true;changed()}};
+  document.getElementById('bnav').addEventListener('click',()=>window.fnTodo.close());
+  new MutationObserver(()=>{if(!page.hidden)history()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
+  /* پوستر حرفه‌ای هفته */
+  const image=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+  async function poster(){
+    const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+    const F="'Vazirmatn','Plus Jakarta Sans',sans-serif";
+    await document.fonts?.ready;
+    const bg=await image('assets/Background.png');
+    x.fillStyle='#0a192f';x.fillRect(0,0,W,H);
+    if(bg){const k=Math.max(W/bg.width,H/bg.height);x.drawImage(bg,(W-bg.width*k)/2,(H-bg.height*k)/2,bg.width*k,bg.height*k)}
+    const shade=x.createLinearGradient(0,0,0,H);shade.addColorStop(0,'rgba(6,19,42,.55)');shade.addColorStop(1,'rgba(6,19,42,.88)');x.fillStyle=shade;x.fillRect(0,0,W,H);
+    const text=(t,px,py,size,weight=400,color='#eef6ff',align='center',max=940)=>{x.font=weight+' '+size+'px '+F;x.fillStyle=color;x.textAlign=align;x.direction=en()?'ltr':'rtl';x.fillText(t,px,py,max)};
+    const glass=(py,h,px=60,w=960)=>{x.beginPath();x.roundRect?x.roundRect(px,py,w,h,38):x.rect(px,py,w,h);x.fillStyle='rgba(190,227,255,.13)';x.fill();x.lineWidth=2;x.strokeStyle='rgba(220,242,255,.38)';x.stroke()};
+    const time=m=>{const h=Math.floor(m/60),r=Math.round(m%60);return h?num(h)+T(' ساعت','h')+(r?T(' و ',' ')+num(r)+T(' دقیقه','m'):''):num(r)+T(' دقیقه','m')};
+    const keys=[6,5,4,3,2,1,0].map(i=>addDays(TODAY,-i)),week=LOGS.filter(r=>keys.includes(r.day));
+    const sum=(a,f)=>a.reduce((n,r)=>n+(+f(r)||0),0);
+    const mins=sum(week,r=>r.minutes),tests=sum(week,r=>r.tests),correct=sum(week,r=>metaOf(r).correct),wrong=sum(week,r=>metaOf(r).wrong),blank=sum(week,r=>metaOf(r).blank),answered=correct+wrong+blank;
+    const subj={};week.forEach(r=>{const o=subj[r.subject]||={m:0,t:0};o.m+=+r.minutes||0;o.t+=+r.tests||0});
+    const list=Object.entries(subj).sort((a,b)=>b[1].m-a[1].m||b[1].t-a[1].t);
+    const perDay=keys.map(k=>sum(week.filter(r=>r.day===k),r=>r.minutes)),top=Math.max(...perDay),active=keys.filter(k=>week.some(r=>r.day===k)).length;
+    text('✦ FROST NAVY ✦',540,110,34,700,'#bfe3ff');
+    text(T('کارنامه‌ی هفته‌ی من','My week in review'),540,200,66,800);
+    text(jShort(keys[0])+T(' تا ',' – ')+jShort(keys[6]),540,262,32,400,'#c4d8f5');
+    [[time(mins),T('مطالعه','Study')],[num(tests),T('تست','Tests')],[answered?num(Math.round(correct*100/answered))+(en()?'%':'٪'):'—',T('دقت','Accuracy')]].forEach((q,i)=>{const px=60+i*325;glass(310,200,px,310);text(q[0],px+155,405,46,800,'#fff','center',280);text(q[1],px+155,465,28,400,'#c4d8f5')});
+    glass(540,230);text(T('🏆 بهترین درس','🏆 Top subject'),540,605,32,700,'#ffd98a');
+    if(list.length){const [n,o]=list[0];text(n,540,678,60,800);text(time(o.m)+'  •  '+num(o.t)+T(' تست',' tests'),540,735,34,400,'#dbe9ff')}else text(T('این هفته هنوز گزارشی ثبت نشده','Nothing logged this week'),540,700,38);
+    glass(800,500);text(T('درس‌ها','Subjects'),540,862,34,700);
+    const most=list.length?list[0][1].m||1:1,r=!en();
+    list.slice(0,5).forEach(([n,o],i)=>{const y=925+i*74;text(n,r?970:110,y,30,700,'#fff',r?'right':'left',360);text(time(o.m)+' • '+num(o.t)+T(' تست',' tests'),r?110:970,y,28,400,'#c4d8f5',r?'left':'right',480);x.fillStyle='rgba(255,255,255,.13)';x.fillRect(110,y+17,860,9);x.fillStyle='#8fd0ff';const w=860*o.m/most;x.fillRect(r?970-w:110,y+17,w,9)});
+    glass(1330,400);text(T('روند ۷ روز','7-day trend'),540,1392,34,700);
+    keys.forEach((k,i)=>{const col=r?6-i:i,px=125+col*125,h=top?perDay[i]/top*220+6:6;x.fillStyle=top&&perDay[i]===top?'#ffd98a':'#8fd0ff';x.beginPath();x.roundRect?x.roundRect(px,1660-h,80,h,16):x.rect(px,1660-h,80,h);x.fill();text(jShort(k),px+40,1702,22,400,'#c4d8f5','center',110)});
+    text(T('روزهای فعال: ','Active days: ')+num(active)+T(' از ۷',' of 7')+(top?'  •  '+T('بهترین روز: ','Best day: ')+jShort(keys[perDay.indexOf(top)]):''),540,1800,32,700);
+    text(T('بزرگ‌تر رویا بباف، بالاتر برو','Dream Bigger, Reach Higher'),540,1865,30,400,'#bfe3ff');
+    cv.toBlob(b=>{if(!b)return toast(T('ساخت پوستر ناموفق بود','Could not create poster'));
+      const f=new File([b],'frost-navy-week.png',{type:'image/png'});
+      const save=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+      if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')save()});else save()},'image/png');
+  }
+  document.addEventListener('click',e=>{if(e.target.closest('#posterBtn')){e.stopPropagation();e.preventDefault();poster().catch(err=>{console.error(err);toast(T('ساخت پوستر ناموفق بود','Could not create poster'))})}},true);
+})();
+</script>
 </body>
 </html>
