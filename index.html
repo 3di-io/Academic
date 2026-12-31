@@ -1505,6 +1505,7 @@ body{padding-right:108px!important;padding-bottom:0!important}
   const G={home:{n:['خانه','Home'],v:['home']},rep:{n:['پیشرفت','Progress'],v:['analytics','hist']},add:{n:['ثبت مطالعه','Log study'],v:['add']},plan:{n:['مسیر','Roadmap'],v:['plan','review','timer']},today:{n:['میز کار','Desk'],v:['dash']}};
   const V={plan:['برنامه','Plan'],review:['مرور','Review'],timer:['تایمر','Timer'],analytics:['آمار','Stats'],hist:['تاریخچه','History']};
   const VIEWS=['dash','add','plan','timer','hist','tools','review','analytics','settings'];
+  const TI={plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',review:'<path d="M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 01-3 3H4"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',analytics:'<path d="M5 20v-7M12 20V4M19 20v-11"/>',hist:'<path d="M4 12a8 8 0 108-8 8 8 0 00-6 3M5 3v4h4M12 8v5l3 2"/>'};
   const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+P[k]+'</svg>';
   const dock=document.createElement('nav');dock.id='dock';dock.className='glass';
   const bub=document.createElement('i');bub.className='bub';bub.setAttribute('aria-hidden','true');
@@ -1578,7 +1579,7 @@ body{padding-right:108px!important;padding-bottom:0!important}
     }
     const views=key&&G[key].v.length>1?G[key].v:[];
     tabs.hidden=!views.length;tabs.innerHTML='';
-    views.forEach(x=>{const t=document.createElement('button');t.type='button';t.setAttribute('role','tab');t.setAttribute('aria-selected',x===v);t.textContent=T(...V[x]);t.onclick=()=>src(x).click();tabs.appendChild(t)});
+    views.forEach(x=>{const t=document.createElement('button');t.type='button';t.setAttribute('role','tab');t.setAttribute('aria-selected',x===v);t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+TI[x]+'</svg><span></span>';t.lastChild.textContent=T(...V[x]);t.onclick=()=>src(x).click();tabs.appendChild(t)});
     cur=key&&key!=='add'?items[key]:null;
     island.setAttribute('aria-label',T('باز کردن دسترسی سریع','Open quick access'));
     hint.textContent=T('برای دسترسی سریع، روی جزیره بزن','Tap the island for quick access');
@@ -1662,5 +1663,12 @@ body{padding-right:108px!important;padding-bottom:0!important}
   addEventListener('fn-auth',draw);draw();
 })();
 </script>
+<style>
+#subTabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;max-width:440px;margin:0 auto 20px}
+#subTabs[hidden]{display:none}
+#subTabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:10px 4px;border-radius:20px;font:inherit;font-size:13px;cursor:pointer;color:#cfe0f7;background:linear-gradient(160deg,rgba(215,240,255,.12),rgba(190,227,255,.04));border:1px solid rgba(200,232,255,.24)}
+#subTabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#subTabs button[aria-selected=true]{color:#fff;font-weight:800;border-color:rgba(190,227,255,.75);background:linear-gradient(180deg,rgba(225,244,255,.3),rgba(140,195,255,.14));box-shadow:inset 0 0 16px rgba(140,195,255,.35)}
+</style>
 </body>
 </html>
