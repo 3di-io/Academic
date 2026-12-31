@@ -280,6 +280,7 @@ html.enter #app>section:not(.hide){animation:fnRiseSm .75s cubic-bezier(.22,.8,.
 <div class="hero-badge" data-en="Welcome to Frost Navy" data-fa="به دفترچه مطالعه خوش آمدید">Welcome to Frost Navy</div>
 <h1 data-en="Dream Bigger,<br><span>Reach Higher</span>" data-fa="بزرگ‌تر رویا بباف،<br><span>بالاتر برو</span>">Dream Bigger,<br><span>Reach Higher</span></h1>
 <p data-en="A modern and serene experience, designed for a calmer, more focused you." data-fa="یک تجربه مدرن و آرام برای تمرکز بیشتر. گزارش‌های مطالعه‌ات را ثبت کن، پیشرفتت را ببین و با انگیزه بمان.">A modern and serene experience, designed for a calmer, more focused you.</p>
+<div class="hero-cta"><button type="button" id="ctaStart" data-en="Start today’s study" data-fa="شروع مطالعه‌ی امروز">Start today’s study</button><button type="button" id="ctaMore" data-en="Explore features ⌄" data-fa="آشنایی با امکانات ⌄">Explore features ⌄</button></div>
 <p class="daily-quote" id="dailyQuote"></p>
 <div class="countdown" id="countdown"><div id="cdView"></div><button type="button" class="soft-btn" id="cdEdit"></button></div>
 <form class="cd-form hide" id="cdForm"><input class="field" id="cdName" maxlength="40"><select class="field" id="cdD" aria-label="Day"></select><select class="field" id="cdM" aria-label="Month"></select><select class="field" id="cdY" aria-label="Year"></select><button class="btn-primary" data-en="Save" data-fa="ذخیره">Save</button><button type="button" class="soft-btn" id="cdClear" data-en="Remove" data-fa="حذف">Remove</button></form>
@@ -1548,25 +1549,17 @@ body{padding-right:108px!important;padding-bottom:0!important}
   const go=(v,head)=>{src(v).click();if(head!==undefined)setTimeout(()=>{const h=document.querySelectorAll('#analytics h2,#analytics h3')[head];if(h)scrollTo({top:h.getBoundingClientRect().top+scrollY-90,behavior:'smooth'})},700)};
   function draw(){
     panel.dir=en()?'ltr':'rtl';panel.innerHTML='';
-    const h=document.createElement('h4');h.textContent=T('دسترسی سریع','Quick access');panel.appendChild(h);
-    const grid=cols=>{const d=document.createElement('div');d.className='g g'+cols;panel.appendChild(d);return d};
-    const add=(box,text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=()=>{setOpen(false);fn()};box.appendChild(b)};
-    const a=grid(2);
-    add(a,T('تایمر مطالعه','Study timer'),()=>go('timer'));
-    add(a,T('برنامه امروز','Today’s plan'),()=>go('plan'));
-    add(a,T('گزارش هفتگی','Weekly report'),()=>go('analytics',2));
-    add(a,T('تحلیل هوشمند','Smart insights'),()=>go('analytics',1));
-    const b=grid(3);
-    add(b,T('جعبه‌ابزار','Toolbox'),()=>go('tools'));
-    add(b,T('شخصی‌سازی','Customize'),()=>go('settings'));
-    add(b,player.playing?T('توقف موسیقی','Pause music'):T('موسیقی','Music'),()=>document.getElementById('fab').click());
-    const c=grid(4);
-    add(c,T('هدف‌ها ','Goals ')+num(percent())+(en()?'%':'٪'),()=>go('dash'));
-    add(c,en()?'فارسی':'EN',()=>document.getElementById('langBtn').click());
-    const s=document.createElement('a'),e=window.ACCESS_EXPIRES;s.href='login.html#plans';
-    s.textContent=T('اشتراک','Plan')+(e?' · '+num(Math.max(0,Math.ceil((new Date(e)-Date.now())/864e5)))+T(' روز','d'):'');
-    c.appendChild(s);
-    add(c,T('خروج','Sign out'),()=>document.querySelector('.fn-out').click());
+    const e=window.ACCESS_EXPIRES,days=e?num(Math.max(0,Math.ceil((new Date(e)-Date.now())/864e5)))+T(' روز مانده',' days left'):'';
+    const top=document.createElement('div');top.className='g g2';panel.appendChild(top);
+    const goal=document.createElement('button');goal.type='button';goal.textContent=T('هدف امروز: ','Today: ')+num(percent())+(en()?'%':'٪');goal.onclick=()=>{setOpen(false);go('dash')};
+    const sub=document.createElement('a');sub.href='login.html#plans';sub.textContent=T('اشتراک','Plan')+(days?' · '+days:'');
+    top.append(goal,sub);
+    const row=document.createElement('div');row.className='g g3';panel.appendChild(row);
+    const add=(box,text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=()=>{setOpen(false);fn()};box.appendChild(b);return b};
+    add(row,player.playing?T('توقف موسیقی','Pause'):T('موسیقی','Music'),()=>document.getElementById('fab').click());
+    add(row,en()?'فارسی':'EN',()=>document.getElementById('langBtn').click());
+    add(row,T('تنظیمات','Settings'),()=>go('settings'));
+    add(panel,T('خروج از حساب','Sign out'),()=>document.querySelector('.fn-out').click()).className='out';
   }
   island.addEventListener('click',()=>{localStorage.setItem('fn-island-seen','1');hint.hidden=true;setOpen(!panel.classList.contains('on'))});
   document.addEventListener('click',e=>{if(!wrap.contains(e.target))setOpen(false)},true);
@@ -1598,9 +1591,76 @@ body{padding-right:108px!important;padding-bottom:0!important}
   const mr=document.getElementById('miniRing');if(mr)new MutationObserver(ring).observe(mr,{childList:true});
   addEventListener('resize',slide);
   hint.hidden=!!localStorage.getItem('fn-island-seen');
+  if(!hint.hidden)setTimeout(()=>{hint.hidden=true;localStorage.setItem('fn-island-seen','1')},4000);
   sync();
 })();
 </script>
 
+<!-- میز کار: معرفی امکانات و سه قدم اول -->
+<style>
+#islandPanel .out{display:block;width:100%;border:0;background:none;min-height:44px;font-size:12px;color:#b7c9e6}
+.hero-cta{display:flex;flex-direction:column;align-items:center;gap:12px;margin:22px 0}
+.hero-cta button{width:min(260px,100%);min-height:50px;border-radius:99px;font:inherit;cursor:pointer;border:1px solid rgba(200,232,255,.38);background:rgba(190,227,255,.08);color:#eef6ff}
+#ctaStart{border:0;font-weight:800;background:linear-gradient(145deg,#e4f4ff,#6fb2f5);color:#08162b;box-shadow:0 10px 30px rgba(111,178,245,.4)}
+#desk{margin-bottom:14px}
+#desk h2{margin:0 0 14px;font-size:21px}
+#desk .g{display:block;width:100%;border-radius:22px;padding:15px;margin-bottom:10px;color:#eef6ff;font:inherit;text-align:start;background:linear-gradient(160deg,rgba(215,240,255,.14),rgba(190,227,255,.04) 55%,rgba(190,227,255,.08));border:1px solid rgba(200,232,255,.3);box-shadow:inset 0 1px rgba(255,255,255,.25)}
+#desk button{cursor:pointer}
+#desk .f{display:flex;align-items:center;gap:14px}
+#desk .f i{font-style:normal;width:46px;height:46px;flex:none;border-radius:15px;display:grid;place-items:center;background:rgba(190,227,255,.14)}
+#desk .f svg{width:23px;height:23px;fill:none;stroke:#cdeaff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#desk .f b,#desk .f small{display:block}
+#desk .f small{color:#bdd0ea;font-size:12px}
+#desk .step{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;padding:0;border:0;background:none;color:#cfe0f7;font:inherit;font-size:13px;text-align:start}
+#desk .step i{font-style:normal;width:26px;height:26px;flex:none;border-radius:50%;border:1px solid rgba(200,232,255,.4);display:grid;place-items:center}
+#desk .step.ok{opacity:.65}
+#desk .step.ok i{background:#bfe3ff;color:#08162b}
+#desk .tool{text-align:center}
+</style>
+<script>
+(()=>{
+  const dash=document.getElementById('dash'),bnav=document.getElementById('bnav');
+  if(!dash||!bnav)return;
+  const en=()=>(localStorage.getItem('lang')||'en')==='en',T=(fa,e)=>en()?e:fa;
+  const num=n=>n.toLocaleString(en()?'en-US':'fa-IR');
+  const go=(v,head)=>{bnav.querySelector('[data-go="'+v+'"]').click();if(head!==undefined)setTimeout(()=>{const h=document.querySelectorAll('#analytics h2,#analytics h3')[head];if(h)scrollTo({top:h.getBoundingClientRect().top+scrollY-90,behavior:'smooth'})},700)};
+  const flag=k=>localStorage.getItem('fn-step-'+k+'-'+(window.UID||''));
+  const mark=k=>{if(!flag(k)){localStorage.setItem('fn-step-'+k+'-'+(window.UID||''),'1');draw()}};
+  const desk=document.createElement('section');desk.id='desk';dash.prepend(desk);
+  const I={t:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',p:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',r:'<path d="M5 20v-7M12 20V4M19 20v-11"/>'};
+  function draw(){
+    desk.innerHTML='<h2></h2>';
+    desk.firstChild.textContent=T('امروز از کجا شروع کنیم؟','Where shall we start today?');
+    const steps=[
+      [!!localStorage.getItem('goal'),T('هدف روزانه‌ات را بگذار','Set your daily goal'),()=>go('settings')],
+      [!!flag('timer'),T('تایمر را شروع کن','Start the timer'),()=>go('timer')],
+      [!!flag('report'),T('اولین گزارش را ببین','See your first report'),()=>go('analytics')]];
+    const done=steps.filter(x=>x[0]).length;
+    if(done<3){
+      const card=document.createElement('div');card.className='g';
+      const head=document.createElement('b');head.textContent=T('شروع در سه قدم: ','Three first steps: ')+num(done)+T(' از ۳',' of 3');card.appendChild(head);
+      steps.forEach(([ok,text,fn],i)=>{const b=document.createElement('button');b.type='button';b.className='step'+(ok?' ok':'');b.innerHTML='<i></i><span></span>';b.firstChild.textContent=ok?'✓':num(i+1);b.lastChild.textContent=text;b.onclick=fn;card.appendChild(b)});
+      desk.appendChild(card);
+    }
+    [['t',T('شروع تمرکز','Start focusing'),T('تایمر را بزن؛ زمان مطالعه‌ات ثبت می‌شود','Time and save your study'),()=>go('timer')],
+     ['p',T('امروز چه بخوانم؟','What should I study?'),T('برنامه و مرورهای امروزت','Today’s plan and reviews'),()=>go('plan')],
+     ['r',T('پیشرفت من','My progress'),T('گزارش هفتگی و تحلیل هوشمند','Weekly report and insights'),()=>go('analytics',2)]].forEach(([k,title,text,fn])=>{
+      const b=document.createElement('button');b.type='button';b.className='g f';
+      b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg></i><span><b></b><small></small></span>';
+      b.querySelector('b').textContent=title;b.querySelector('small').textContent=text;b.onclick=fn;desk.appendChild(b);
+    });
+    const tool=document.createElement('button');tool.type='button';tool.className='g tool';tool.textContent=T('جعبه‌ابزار','Toolbox');tool.onclick=()=>go('tools');desk.appendChild(tool);
+  }
+  document.getElementById('ctaStart')?.addEventListener('click',()=>go('dash'));
+  document.getElementById('ctaMore')?.addEventListener('click',()=>{const n=document.querySelector('#lp-body header.hero').nextElementSibling;if(n)n.scrollIntoView({behavior:'smooth'})});
+  const clock=document.getElementById('clock');
+  if(clock)new MutationObserver(()=>{if(timerRunning)mark('timer')}).observe(clock,{childList:true,characterData:true,subtree:true});
+  const an=document.getElementById('analytics');
+  new MutationObserver(()=>{if(!an.classList.contains('hide')&&LOGS.length)mark('report')}).observe(an,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  new MutationObserver(()=>{if(!dash.classList.contains('hide'))draw()}).observe(dash,{attributes:true,attributeFilter:['class']});
+  addEventListener('fn-auth',draw);draw();
+})();
+</script>
 </body>
 </html>
