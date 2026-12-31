@@ -1502,7 +1502,7 @@ body{padding-right:108px!important;padding-bottom:0!important}
   const src=go=>bnav.querySelector('[data-go="'+go+'"]');
   const en=()=>(localStorage.getItem('lang')||'en')==='en',T=(fa,e)=>en()?e:fa;
   const P={home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',rep:'<path d="M5 20v-7M12 20V4M19 20v-11"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',today:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',add:'<path d="M12 5v14M5 12h14"/>'};
-  const G={home:{n:['خانه','Home'],v:['home']},rep:{n:['پیشرفت','Progress'],v:['analytics','hist']},add:{n:['ثبت مطالعه','Log study'],v:['add']},plan:{n:['مسیر','Roadmap'],v:['plan','review','timer']},today:{n:['میز کار','Desk'],v:['dash']}};
+  const G={home:{n:['خانه','Home'],v:['home']},rep:{n:['آمار','Stats'],v:['analytics','hist']},add:{n:['ثبت مطالعه','Log study'],v:['add']},plan:{n:['برنامه و مرور','Plan & review'],v:['plan','review','timer']},today:{n:['میز کار','Desk'],v:['dash']}};
   const V={plan:['برنامه','Plan'],review:['مرور','Review'],timer:['تایمر','Timer'],analytics:['آمار','Stats'],hist:['تاریخچه','History']};
   const VIEWS=['dash','add','plan','timer','hist','tools','review','analytics','settings'];
   const TI={plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',review:'<path d="M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 01-3 3H4"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',analytics:'<path d="M5 20v-7M12 20V4M19 20v-11"/>',hist:'<path d="M4 12a8 8 0 108-8 8 8 0 00-6 3M5 3v4h4M12 8v5l3 2"/>'};
@@ -1513,7 +1513,7 @@ body{padding-right:108px!important;padding-bottom:0!important}
   Object.keys(G).forEach(k=>{
     const b=document.createElement('button');b.type='button';b.className=k==='add'?'add':'item';
     b.innerHTML=(k==='add'?'<i>'+icon(k)+'</i>':icon(k))+'<span></span>';
-    b.onclick=()=>src(G[k].v[0]).click();
+    b.onclick=()=>src(k==='plan'&&src('review').querySelector('.rv-badge')?'review':G[k].v[0]).click();
     items[k]=b;dock.appendChild(b);
   });
   dock.appendChild(bub);document.body.appendChild(dock);
@@ -1628,7 +1628,20 @@ body{padding-right:108px!important;padding-bottom:0!important}
   const flag=k=>localStorage.getItem('fn-step-'+k+'-'+(window.UID||''));
   const mark=k=>{if(!flag(k)){localStorage.setItem('fn-step-'+k+'-'+(window.UID||''),'1');draw()}};
   const desk=document.createElement('section');desk.id='desk';dash.prepend(desk);
-  const I={t:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',p:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',r:'<path d="M5 20v-7M12 20V4M19 20v-11"/>'};
+  const I={t:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',p:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',r:'<path d="M5 20v-7M12 20V4M19 20v-11"/>',v:'<path d="M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 01-3 3H4"/>',h:'<path d="M4 12a8 8 0 108-8 8 8 0 00-6 3M5 3v4h4M12 8v5l3 2"/>'};
+  /* عدد زنده‌ی هر کارت */
+  const live=()=>{
+    const d=byDay();let m=0;for(let i=0;i<7;i++)m+=(d[addDays(TODAY,-i)]||{m:0}).m;
+    const due=document.querySelector('#bnav [data-go=review] .rv-badge')?.textContent;
+    const plans=PLANS.filter(x=>x.day===TODAY&&!x.done).length;
+    const last=LOGS.map(x=>x.day).sort().pop();
+    const h=Math.floor(m/60),r=Math.round(m%60);
+    return {
+      stats:T('۷ روز اخیر: ','Last 7 days: ')+(h?num(h)+T(' ساعت ',' h '):'')+num(r)+T(' دقیقه',' min'),
+      review:due?due+T(' مرور برای امروز',' due today'):T('امروز مروری نداری','Nothing due today'),
+      plan:plans?num(plans)+T(' برنامه برای امروز',' planned today'):T('برای امروز برنامه‌ای نیست','No plan for today'),
+      hist:last?T('آخرین ثبت: ','Last entry: ')+jShort(last):T('هنوز گزارشی ثبت نشده','Nothing logged yet')};
+  };
   function draw(){
     desk.innerHTML='<h2></h2>';
     desk.firstChild.textContent=T('امروز از کجا شروع کنیم؟','Where shall we start today?');
@@ -1643,9 +1656,12 @@ body{padding-right:108px!important;padding-bottom:0!important}
       steps.forEach(([ok,text,fn],i)=>{const b=document.createElement('button');b.type='button';b.className='step'+(ok?' ok':'');b.innerHTML='<i></i><span></span>';b.firstChild.textContent=ok?'✓':num(i+1);b.lastChild.textContent=text;b.onclick=fn;card.appendChild(b)});
       desk.appendChild(card);
     }
-    [['t',T('شروع تمرکز','Start focusing'),T('تایمر را بزن؛ زمان مطالعه‌ات ثبت می‌شود','Time and save your study'),()=>go('timer')],
-     ['p',T('امروز چه بخوانم؟','What should I study?'),T('برنامه و مرورهای امروزت','Today’s plan and reviews'),()=>go('plan')],
-     ['r',T('پیشرفت من','My progress'),T('گزارش هفتگی و تحلیل هوشمند','Weekly report and insights'),()=>go('analytics',2)]].forEach(([k,title,text,fn])=>{
+    const n=live();
+    [['r',T('آمار مطالعه','Study stats'),n.stats,()=>go('analytics')],
+     ['v',T('مرورها','Reviews'),n.review,()=>go('review')],
+     ['p',T('برنامه','Plan'),n.plan,()=>go('plan')],
+     ['t',T('تایمر','Timer'),T('شروع تمرکز','Start focusing'),()=>go('timer')],
+     ['h',T('تاریخچه','History'),n.hist,()=>go('hist')]].forEach(([k,title,text,fn])=>{
       const b=document.createElement('button');b.type='button';b.className='g f';
       b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg></i><span><b></b><small></small></span>';
       b.querySelector('b').textContent=title;b.querySelector('small').textContent=text;b.onclick=fn;desk.appendChild(b);
@@ -1661,6 +1677,9 @@ body{padding-right:108px!important;padding-bottom:0!important}
   new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   new MutationObserver(()=>{if(!dash.classList.contains('hide'))draw()}).observe(dash,{attributes:true,attributeFilter:['class']});
   addEventListener('fn-auth',draw);draw();
+  let t;const later=()=>{clearTimeout(t);t=setTimeout(draw,200)};
+  new MutationObserver(later).observe(bnav,{subtree:true,childList:true,characterData:true});
+  const hs=document.getElementById('hstats');if(hs)new MutationObserver(later).observe(hs,{childList:true});
 })();
 </script>
 <style>
@@ -1670,5 +1689,6 @@ body{padding-right:108px!important;padding-bottom:0!important}
 #subTabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #subTabs button[aria-selected=true]{color:#fff;font-weight:800;border-color:rgba(190,227,255,.75);background:linear-gradient(180deg,rgba(225,244,255,.3),rgba(140,195,255,.14));box-shadow:inset 0 0 16px rgba(140,195,255,.35)}
 </style>
+<style>#hist>.card:has(#hstats){display:none}</style>
 </body>
 </html>
