@@ -1552,17 +1552,24 @@ body{padding-right:108px!important;padding-bottom:0!important}
   const go=(v,head)=>{src(v).click();if(head!==undefined)setTimeout(()=>{const h=document.querySelectorAll('#analytics h2,#analytics h3')[head];if(h)scrollTo({top:h.getBoundingClientRect().top+scrollY-90,behavior:'smooth'})},700)};
   function draw(){
     panel.dir=en()?'ltr':'rtl';panel.innerHTML='';
-    const e=window.ACCESS_EXPIRES,days=e?num(Math.max(0,Math.ceil((new Date(e)-Date.now())/864e5)))+T(' روز مانده',' days left'):'';
-    const top=document.createElement('div');top.className='g g2';panel.appendChild(top);
-    const goal=document.createElement('button');goal.type='button';goal.textContent=T('هدف امروز: ','Today: ')+num(percent())+(en()?'%':'٪');goal.onclick=()=>{setOpen(false);go('dash')};
-    const sub=document.createElement('a');sub.href='login.html#plans';sub.textContent=T('اشتراک','Plan')+(days?' · '+days:'');
-    top.append(goal,sub);
-    const row=document.createElement('div');row.className='g g3';panel.appendChild(row);
-    const add=(box,text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=()=>{setOpen(false);fn()};box.appendChild(b);return b};
-    add(row,player.playing?T('توقف موسیقی','Pause'):T('موسیقی','Music'),()=>document.getElementById('fab').click());
-    add(row,en()?'فارسی':'EN',()=>document.getElementById('langBtn').click());
-    add(row,T('تنظیمات','Settings'),()=>go('settings'));
-    add(panel,T('خروج از حساب','Sign out'),()=>document.querySelector('.fn-out').click()).className='out';
+    const S=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
+    const row=document.createElement('div');row.className='icons';panel.appendChild(row);
+    const add=(tag,icon,label,text,fn)=>{const b=document.createElement(tag);if(tag==='button')b.type='button';b.innerHTML=S(icon)+'<small></small>';b.lastChild.textContent=text;b.title=label;b.setAttribute('aria-label',label+(text?' '+text:''));if(fn)b.onclick=()=>{setOpen(false);fn()};row.appendChild(b);return b};
+    const e=window.ACCESS_EXPIRES,days=e?num(Math.max(0,Math.ceil((new Date(e)-Date.now())/864e5))):'';
+    const crown=add('button','<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',T('اشتراک من','My plan'),'');
+    crown.onclick=()=>{
+      const old=panel.querySelector('.plan');if(old)return old.remove();
+      const e=window.ACCESS_EXPIRES,box=document.createElement('div');box.className='plan';
+      box.innerHTML='<b></b><span></span><a href="login.html#plans"></a>';
+      box.children[0].textContent=e?num(Math.max(0,Math.ceil((new Date(e)-Date.now())/864e5))):'∞';
+      box.children[1].textContent=e?(window.ACCESS_TRIAL?T('روز از دوره‌ی رایگان مانده','days of free trial left'):T('روز از اشتراک مانده','days left on your plan')):T('اشتراک بدون تاریخ پایان','No end date');
+      box.children[2].textContent=T('ارتقای اشتراک','Upgrade plan');
+      panel.appendChild(box);
+    };
+    add('button',player.playing?'<path d="M8 5v14M16 5v14"/>':'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',T('موسیقی','Music'),'',()=>document.getElementById('fab').click());
+    add('button','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',T('تغییر زبان','Change language'),'',()=>document.getElementById('langBtn').click());
+    add('button','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',T('تنظیمات','Settings'),'',()=>go('settings'));
+    add('button','<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',T('خروج از حساب','Sign out'),'',()=>document.querySelector('.fn-out').click());
   }
   island.addEventListener('click',()=>{localStorage.setItem('fn-island-seen','1');hint.hidden=true;setOpen(!panel.classList.contains('on'))});
   document.addEventListener('click',e=>{if(!wrap.contains(e.target))setOpen(false)},true);
@@ -1777,6 +1784,37 @@ body.focusing #todoPage{display:none}
       if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')save()});else save()},'image/png');
   }
   document.addEventListener('click',e=>{if(e.target.closest('#posterBtn')){e.stopPropagation();e.preventDefault();poster().catch(err=>{console.error(err);toast(T('ساخت پوستر ناموفق بود','Could not create poster'))})}},true);
+})();
+</script>
+<style>
+#islandPanel{max-height:none!important;width:max-content!important;max-width:calc(100% - 24px);padding:10px!important}
+#islandPanel .icons{display:flex;gap:8px}
+#islandPanel .icons>*{width:52px;height:52px;min-height:52px!important;flex-direction:column;gap:1px;padding:0!important}
+#islandPanel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#islandPanel small{font-size:10px;line-height:1.2}
+#islandPanel small:empty{display:none}
+</style>
+<!-- دکمه‌ی ارتقا کنار جزیره -->
+<style>
+#islandPanel .plan{margin-top:10px;text-align:center;min-width:240px}
+#islandPanel .plan b{display:block;font-size:34px;line-height:1.3;color:#ffd98a}
+#islandPanel .plan span{display:block;font-size:12px;margin-bottom:10px}
+#islandPanel .plan a{display:flex;background:linear-gradient(135deg,#ffe3a3,#f4bd55);color:#0a192f;font-weight:800;border:0}
+#islandRow{direction:ltr;display:flex;align-items:center;gap:8px}
+#upBtn{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 13px;border-radius:99px;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;color:#ffe3a3;border:1px solid rgba(255,217,138,.65);box-shadow:0 0 18px rgba(255,200,90,.28),inset 0 1px rgba(255,255,255,.3)}
+#upBtn[hidden]{display:none}
+@media(max-width:400px){#island{gap:7px!important;padding-right:10px!important}#island strong{font-size:11px!important;letter-spacing:.08em!important}}
+</style>
+<script>
+(()=>{
+  const island=document.getElementById('island');if(!island)return;
+  const row=document.createElement('div');row.id='islandRow';island.before(row);
+  const up=document.createElement('a');up.id='upBtn';up.className='glass';up.href='login.html#plans';
+  row.append(island,up);
+  const paint=()=>{const en=(localStorage.getItem('lang')||'en')==='en';up.textContent=en?'♛ Upgrade':'♛ ارتقا';up.hidden=!window.ACCESS_EXPIRES};
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang','class']});
+  addEventListener('fn-auth',paint);paint();
+  let n=0;const t=setInterval(()=>{paint();if(window.ACCESS_EXPIRES||++n>20)clearInterval(t)},500);
 })();
 </script>
 </body>
