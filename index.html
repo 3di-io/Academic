@@ -254,6 +254,8 @@ html.enter #app>section:not(.hide){animation:fnRiseSm .75s cubic-bezier(.22,.8,.
 .feature-card,.newsletter,.about-box,.countdown{background-color:rgba(17,34,64,.82)}
 #ws .card,#ws .day-card{background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,0) 45%),rgba(12,28,52,.84)}
 </style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/Logo.png">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </head>
 <body>
 <nav id="bnav" aria-label="Main"><div class="pill"><div class="sc"><span class="ind"></span>
@@ -1560,21 +1562,12 @@ body{padding-right:108px!important;padding-bottom:0!important}
     const row=document.createElement('div');row.className='icons';panel.appendChild(row);
     const add=(tag,icon,label,text,fn)=>{const b=document.createElement(tag);if(tag==='button')b.type='button';b.innerHTML=S(icon)+'<small></small>';b.lastChild.textContent=text;b.title=label;b.setAttribute('aria-label',label+(text?' '+text:''));if(fn)b.onclick=()=>{setOpen(false);fn()};row.appendChild(b);return b};
     const e=window.ACCESS_EXPIRES,days=e?num(Math.max(0,Math.ceil((new Date(e)-Date.now())/864e5))):'';
-    const crown=add('button','<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',T('اشتراک من','My plan'),'');
-    crown.onclick=()=>{
-      const old=panel.querySelector('.plan');if(old)return old.remove();
-      const e=window.ACCESS_EXPIRES,box=document.createElement('div');box.className='plan';
-      box.innerHTML='<b></b><span></span><a href="login.html#plans"></a>';
-      box.children[0].textContent=e?num(Math.max(0,Math.ceil((new Date(e)-Date.now())/864e5))):'∞';
-      box.children[1].textContent=e?(window.ACCESS_TRIAL?T('روز از دوره‌ی رایگان مانده','days of free trial left'):T('روز از اشتراک مانده','days left on your plan')):T('اشتراک بدون تاریخ پایان','No end date');
-      box.children[2].textContent=T('ارتقای اشتراک','Upgrade plan');
-      panel.appendChild(box);
-    };
     add('button',player.playing?'<path d="M8 5v14M16 5v14"/>':'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',T('موسیقی','Music'),'',()=>document.getElementById('fab').click());
     add('button','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',T('تغییر زبان','Change language'),'',()=>document.getElementById('langBtn').click());
     add('button','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',T('تنظیمات','Settings'),'',()=>go('settings'));
     add('button','<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',T('خروج از حساب','Sign out'),'',()=>document.querySelector('.fn-out').click());
   }
+  new MutationObserver(()=>{if(!panel.classList.contains('on')||panel.querySelector('.cd'))return;const x=getExam();if(!x)return;const n=Math.round((dOf(x.date)-dOf(keyOf(new Date())))/864e5);if(n<0)return;const d=document.createElement('p');d.className='cd';d.style.cssText='margin:8px 0 0;text-align:center;font-size:12px';d.textContent=num(n)+T(' روز تا آزمون',' days to your exam');panel.appendChild(d)}).observe(panel,{childList:true});
   island.addEventListener('click',()=>{localStorage.setItem('fn-island-seen','1');hint.hidden=true;setOpen(!panel.classList.contains('on'))});
   document.addEventListener('click',e=>{if(!wrap.contains(e.target))setOpen(false)},true);
   addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
@@ -1798,33 +1791,37 @@ body.focusing #todoPage{display:none}
 #islandPanel small{font-size:10px;line-height:1.2}
 #islandPanel small:empty{display:none}
 </style>
-<!-- دکمه‌ی ارتقا کنار جزیره -->
+<!-- دکمه‌ی ارتقا در گوشه‌ی هدر -->
 <style>
-#islandPanel .plan{margin-top:10px;text-align:center;min-width:240px}
-#islandPanel .plan b{display:block;font-size:34px;line-height:1.3;color:#ffd98a}
-#islandPanel .plan span{display:block;font-size:12px;margin-bottom:10px}
-#islandPanel .plan a{display:flex;background:linear-gradient(135deg,#ffe3a3,#f4bd55);color:#0a192f;font-weight:800;border:0}
-#islandRow{direction:ltr;display:flex;align-items:center;gap:8px}
-#upBtn{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 13px;border-radius:99px;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;color:#ffe3a3;border:1px solid rgba(255,217,138,.65);box-shadow:0 0 18px rgba(255,200,90,.28),inset 0 1px rgba(255,255,255,.3)}
-#upBtn[hidden]{display:none}
-/* اندازه‌ی ثابت در هر دو زبان */
-#islandWrap #island{gap:8px!important;padding:7px 12px 7px 8px!important;min-height:56px}
-#islandWrap #island img,#islandWrap #island .goal{width:40px!important;height:40px!important;flex:none}
-#islandWrap #island strong{font:700 12px/1 'Plus Jakarta Sans',Arial,sans-serif!important;letter-spacing:.1em!important;flex:none}
-#islandWrap #island .chev{font:400 16px/1 Arial,sans-serif;width:12px;flex:none}
-#upBtn{font-family:'Vazirmatn',Arial,sans-serif;justify-content:center;width:76px;padding:0!important;flex:none}
-@media(max-width:400px){#island{gap:7px!important;padding-right:10px!important}#island strong{font-size:11px!important;letter-spacing:.08em!important}}
+#upBtn{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:81;width:56px;height:56px;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#ffe3a3;border:1px solid rgba(255,217,138,.65);box-shadow:0 0 18px rgba(255,200,90,.28),inset 0 1px rgba(255,255,255,.3);pointer-events:auto}
+#upBtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+#upPop{position:fixed;right:10px;top:calc(74px + env(safe-area-inset-top,0px));z-index:82;width:240px;padding:16px;border-radius:24px;text-align:center;color:#eef6ff}
+#upPop[hidden]{display:none}
+#upPop b{display:block;font-size:34px;color:#ffd98a;line-height:1.3}
+#upPop span{display:block;font-size:12px;margin-bottom:12px}
+#upPop a{display:block;padding:12px;border-radius:14px;background:linear-gradient(135deg,#ffe3a3,#f4bd55);color:#0a192f;font-weight:800;text-decoration:none}
+body.focusing #upBtn,body.focusing #upPop{display:none}
 </style>
 <script>
 (()=>{
-  const island=document.getElementById('island');if(!island)return;
-  const row=document.createElement('div');row.id='islandRow';island.before(row);
-  const up=document.createElement('a');up.id='upBtn';up.className='glass';up.href='login.html#plans';
-  row.append(island,up);
-  const paint=()=>{const en=(localStorage.getItem('lang')||'en')==='en';up.textContent=en?'♛ Upgrade':'♛ ارتقا';};
-  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang','class']});
-  addEventListener('fn-auth',paint);paint();
-  let n=0;const t=setInterval(()=>{paint();if(window.ACCESS_EXPIRES||++n>20)clearInterval(t)},500);
+  const en=()=>(localStorage.getItem('lang')||'en')==='en',T=(fa,e)=>en()?e:fa;
+  const up=document.createElement('button');up.type='button';up.id='upBtn';up.className='glass';up.setAttribute('aria-expanded','false');
+  up.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
+  const pop=document.createElement('div');pop.id='upPop';pop.className='glass';pop.hidden=true;
+  document.body.append(up,pop);
+  const set=o=>{pop.hidden=!o;up.setAttribute('aria-expanded',o)};
+  const draw=()=>{
+    const e=window.ACCESS_EXPIRES;pop.dir=en()?'ltr':'rtl';
+    pop.innerHTML='<b></b><span></span><a href="login.html#plans"></a>';
+    pop.children[0].textContent=e?Math.max(0,Math.ceil((new Date(e)-Date.now())/864e5)).toLocaleString(en()?'en-US':'fa-IR'):'∞';
+    pop.children[1].textContent=e?(window.ACCESS_TRIAL?T('روز از دوره‌ی رایگان مانده','days of free trial left'):T('روز از اشتراک مانده','days left on your plan')):T('اشتراک بدون تاریخ پایان','No end date');
+    pop.children[2].textContent=T('ارتقای اشتراک','Upgrade plan');
+  };
+  const label=()=>up.setAttribute('aria-label',T('اشتراک و ارتقا','Plan and upgrade'));
+  up.onclick=()=>{if(pop.hidden)draw();set(pop.hidden)};
+  document.addEventListener('click',e=>{if(!up.contains(e.target)&&!pop.contains(e.target))set(false)},true);
+  addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
+  new MutationObserver(()=>{label();if(!pop.hidden)draw()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});label();
 })();
 </script>
 <!-- اتاق مطالعه‌ی همگانی -->
@@ -1891,9 +1888,11 @@ body.focusing #roomPage{display:none}
     const cabin=q('.cabin');cabin.innerHTML='';
     for(let i=0;i<people.length+1;i++){
       const p=people[i],w=document.createElement('div');w.className='win'+(p?'':' empty');w.innerHTML='<i></i><span></span>';
-      w.firstChild.textContent=p?[...p.nickname][0]:'+';w.lastChild.textContent=p?p.nickname:T('جای خالی','Open');cabin.appendChild(w);
+      w.firstChild.textContent=p?[...p.nickname][0]:'+';w.lastChild.textContent=p?p.nickname:T('جای خالی','Open');
+      if(p?.style){const [c,mark]=p.style.split('|'),col={aurora:'#7dffc8',rose:'#ff9ec4',mint:'#9fe8ff',violet:'#c3a6ff'}[c];if(col){w.firstChild.style.background='linear-gradient(#fff,'+col+')';w.firstChild.style.boxShadow='0 0 22px '+col;w.firstChild.style.border='2px solid #fff';w.lastChild.textContent=mark+' '+p.nickname}}cabin.appendChild(w);
     }
     q('.count').textContent=failed?T('اتصال به اتاق برقرار نشد.','Could not reach the room.'):people.length?num(people.length)+T(' پنجره روشن است',' windows are lit'):T('کلبه خاموش است؛ اولین چراغ را روشن کن.','The cabin is dark. Light the first window.');
+    const hrs=people.reduce((n,p)=>n+p.seconds,0)/3600;cabin.style.boxShadow='0 -'+(6+Math.min(30,hrs*3))+'px '+(20+Math.min(40,hrs*4))+'px rgba(100,255,190,'+Math.min(.55,.08+hrs*.05)+'),0 0 40px rgba(150,120,255,'+Math.min(.4,hrs*.04)+')';
     const list=q('.list');list.innerHTML='';
     people.forEach(p=>{const d=document.createElement('div');d.className='g row'+(p.me?' me':'');d.innerHTML='<span><b></b><small></small></span><small></small>';
       d.querySelector('b').textContent=p.nickname;d.querySelector('span small').textContent=[p.subject,p.goal].filter(Boolean).join(' · ');
@@ -1966,6 +1965,78 @@ body.focusing #roomPage{display:none}
   const start=()=>{deskCard();const inv=localStorage.getItem('fn-room');
     if(inv&&window.UID&&!invited){invited=true;localStorage.removeItem('fn-room');code=inv;open()}else refresh()};
   addEventListener('fn-auth',start);start();
+})();
+</script>
+<style>
+@media(max-width:430px){#islandWrap #island{gap:6px!important;padding:7px 9px 7px 8px!important}#islandWrap #island img,#islandWrap #island .goal{width:36px!important;height:36px!important}#islandWrap #island strong{font-size:11px!important;letter-spacing:.04em!important}#islandWrap #island .chev{display:none}}
+</style>
+<!-- صورت فلکی، کارنامه‌ی ماهانه، پیشنهاد مطالعه، پنجره‌ی مشترکین و صدای شومینه -->
+<style>
+#myInsights .card{margin-bottom:16px;padding:16px}
+#myInsights canvas{width:100%;height:auto;border-radius:18px;display:block}
+#myInsights p{margin:6px 0;font-size:14px}
+#roomPage .extra{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+#roomPage .extra button{min-width:48px}
+</style>
+<script>
+(()=>{
+  const en=()=>(localStorage.getItem('lang')||'en')==='en',T=(fa,e)=>en()?e:fa,num=n=>n.toLocaleString(en()?'en-US':'fa-IR');
+  const view=document.getElementById('analytics');
+  const box=document.createElement('div');box.id='myInsights';view.appendChild(box);
+  const sum=(a,k)=>a.reduce((n,r)=>n+(+r[k]||0),0);
+  const between=(from,to)=>{const keys=new Set();for(let i=from;i<to;i++)keys.add(addDays(TODAY,-i));return LOGS.filter(r=>keys.has(r.day))};
+  const card=(title,lines)=>{const d=document.createElement('div');d.className='card';const h=document.createElement('h3');h.textContent=title;d.appendChild(h);lines.forEach(t=>{const p=document.createElement('p');p.textContent=t;d.appendChild(p)});box.appendChild(d);return d};
+  function draw(){
+    if(view.classList.contains('hide'))return;
+    box.innerHTML='';
+    /* هر ساعت یک ستاره */
+    const week=between(0,7),stars=Math.floor(sum(week,'minutes')/60);
+    const sky=card(T('صورت فلکی این هفته','This week’s constellation'),[num(stars)+T(' ستاره؛ هر ساعت مطالعه یک ستاره',' stars: one per study hour')]);
+    const c=document.createElement('canvas');c.width=600;c.height=340;sky.appendChild(c);const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,0,340);g.addColorStop(0,'#06132a');g.addColorStop(1,'#16365f');x.fillStyle=g;x.fillRect(0,0,600,340);
+    const rnd=i=>{const v=Math.sin(i*91.7+13)*43758.5453;return v-Math.floor(v)};
+    const pts=Array.from({length:Math.min(stars,80)},(_,i)=>[30+rnd(i)*540,30+rnd(i+200)*280]).sort((a,b)=>a[0]-b[0]);
+    x.strokeStyle='rgba(190,227,255,.35)';x.beginPath();pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](...p));x.stroke();
+    x.fillStyle='#fff';x.shadowColor='#9fd4ff';x.shadowBlur=14;pts.forEach((p,i)=>{x.beginPath();x.arc(p[0],p[1],2.5+rnd(i+400)*2.5,0,7);x.fill()});
+    /* کارنامه‌ی ۳۰ روز */
+    const now=between(0,30),prev=between(30,60),m=sum(now,'minutes'),pm=sum(prev,'minutes');
+    const by={},days={};now.forEach(r=>{by[r.subject]=(by[r.subject]||0)+(+r.minutes||0);days[r.day]=(days[r.day]||0)+(+r.minutes||0)});
+    const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
+    const s=top(by),d=top(days);
+    card(T('کارنامه‌ی ۳۰ روز اخیر','Last 30 days'),now.length?[
+      num(Math.round(m/60))+T(' ساعت مطالعه و ',' hours and ')+num(sum(now,'tests'))+T(' تست',' tests'),
+      pm?T('نسبت به ۳۰ روز قبل: ','Versus the 30 days before: ')+(m>=pm?'▲ ':'▼ ')+num(Math.abs(Math.round((m-pm)*100/pm)))+(en()?'%':'٪'):T('ماه قبل داده‌ای ندارد.','No data for the month before.'),
+      T('بهترین درس: ','Top subject: ')+s[0],T('بهترین روز: ','Best day: ')+jShort(d[0])]:[T('هنوز گزارشی ثبت نشده است.','Nothing logged yet.')]);
+    /* پیشنهاد از روی درس‌های فراموش‌شده */
+    const last={};LOGS.forEach(r=>{if(r.subject&&(!last[r.subject]||r.day>last[r.subject]))last[r.subject]=r.day});
+    const old=new Set();for(let i=0;i<5;i++)old.add(addDays(TODAY,-i));
+    const due=Object.entries(last).filter(([,day])=>!old.has(day)).sort((a,b)=>a[1]<b[1]?-1:1).slice(0,3);
+    card(T('پیشنهاد مطالعه','What to study next'),due.length?due.map(([n,day])=>T('«'+n+'» را از '+jShort(day)+' نخوانده‌ای.','You have not studied '+n+' since '+jShort(day)+'.')):[T('هیچ درسی بیش از ۵ روز جا نمانده.','No subject has been left for over 5 days.')]);
+  }
+  const later=()=>setTimeout(draw,100);
+  new MutationObserver(later).observe(view,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(later).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  const hs=document.getElementById('hstats');if(hs)new MutationObserver(later).observe(hs,{childList:true});
+
+  /* کلبه: رنگ پنجره برای مشترکین و صدای شومینه */
+  const room=document.getElementById('roomPage');if(!room)return;
+  const bar=document.createElement('div');bar.className='extra';room.querySelector('.cabin').after(bar);
+  const STYLES=['aurora|★','rose|♥','mint|❄','violet|☾'];
+  const btn=(text,label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-label',label);b.onclick=fn;bar.appendChild(b);return b};
+  STYLES.forEach(v=>btn(v.split('|')[1],v.split('|')[0],async()=>{
+    const {error}=await sb.rpc('room_style',{p_style:v});
+    if(error)return toast(T('رنگ پنجره مخصوص مشترکین است؛ ثبت ناموفق بود','Window styles are for subscribers'));
+    document.dispatchEvent(new Event('visibilitychange'));
+  }));
+  let audio=null;
+  const fire=btn('🔇','Fireplace sound',()=>{
+    if(audio){audio.close();audio=null;fire.textContent='🔇';return}
+    audio=new (window.AudioContext||window.webkitAudioContext)();
+    const n=audio.sampleRate*4,buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0);
+    let low=0,pop=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;low=(low+.02*w)/1.02;if(Math.random()<.00012)pop=.7;pop*=.992;d[i]=low*1.6+w*pop*.35}
+    const src=audio.createBufferSource(),vol=audio.createGain();src.buffer=buf;src.loop=true;vol.gain.value=.25;src.connect(vol).connect(audio.destination);src.start();fire.textContent='🔥';
+  });
+  new MutationObserver(()=>{if(room.hidden&&audio){audio.close();audio=null;fire.textContent='🔇'}}).observe(room,{attributes:true,attributeFilter:['hidden']});
 })();
 </script>
 </body>
