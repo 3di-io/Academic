@@ -1863,19 +1863,19 @@ body.focusing #roomPage{display:none}
 (()=>{
   const en=()=>(localStorage.getItem('lang')||'en')==='en',T=(fa,e)=>en()?e:fa,num=n=>n.toLocaleString(en()?'en-US':'fa-IR');
   const page=document.createElement('section');page.id='roomPage';page.hidden=true;
-  page.innerHTML='<div><h2></h2><div class="acts"><button type="button" class="pub"></button><button type="button" class="new"></button></div><div class="acts owner" hidden><button type="button" class="copy"></button><button type="button" class="share"></button><button type="button" class="revoke"></button></div><div class="g cabin"></div><div class="g mine" hidden><div class="ring"><div><time></time><small></small></div></div><p class="goal" style="text-align:center"></p><button type="button" class="main leave"></button></div><form class="g"><input name="nick" minlength="2" maxlength="20" required autocomplete="off"><input name="sub" maxlength="40" autocomplete="off"><input name="goal" maxlength="60" autocomplete="off"><button type="submit" class="main"></button></form><p class="count"></p><div class="list"></div></div>';
+  page.innerHTML='<div><h2></h2><div class="acts"><button type="button" class="pub"></button><button type="button" class="new"></button></div><div class="acts owner" hidden><button type="button" class="copy"></button><button type="button" class="share"></button><button type="button" class="revoke"></button></div><div class="g cabin"></div><div class="g mine" hidden><div class="ring"><div><time></time><small></small></div></div><p class="goal" style="text-align:center"></p><button type="button" class="pomo" role="switch" style="width:100%;margin-bottom:10px"></button><button type="button" class="main leave"></button></div><form class="g"><input name="nick" minlength="2" maxlength="20" required autocomplete="off"><input name="sub" maxlength="40" autocomplete="off"><input name="goal" maxlength="60" autocomplete="off"><button type="submit" class="main"></button></form><p class="count"></p><div class="list"></div></div>';
   document.body.appendChild(page);
   const q=s=>page.querySelector(s),form=q('form');
-  let code=null,info=null,people=[],fetched=0,mine=null,failed=false,lock=null;
+  let code=null,info=null,people=[],fetched=0,mine=null,failed=false,lock=null,resumed=false;
   const secs=p=>p.seconds+Math.floor((Date.now()-fetched)/1000);
   const clock=s=>[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':');
   const link=()=>location.origin+location.pathname+'?room='+code;
   function tick(){
     if(!mine)return;
-    const s=secs(mine),c=s%1800,focus=c<1500,left=focus?1500-c:1800-c,pct=100*(focus?c/1500:(c-1500)/300);
-    q('.ring').style.background='conic-gradient('+(focus?'#8fd0ff':'#ffd98a')+' '+pct+'%,#ffffff1f 0)';
+    const s=secs(mine),on=localStorage.getItem('fn-pomo')==='1',c=s%1800,focus=c<1500,left=focus?1500-c:1800-c,pct=on?100*(focus?c/1500:(c-1500)/300):100;
+    q('.ring').style.background='conic-gradient('+(!on||focus?'#8fd0ff':'#ffd98a')+' '+pct+'%,#ffffff1f 0)';
     q('time').textContent=clock(s);
-    q('.ring small').textContent=(focus?T('تمرکز · تا استراحت ','Focus · break in '):T('استراحت · ','Break · '))+clock(left).slice(3);
+    q('.ring small').textContent=!on?T('مطالعه‌ی پیوسته','Continuous study'):(focus?T('تمرکز · تا استراحت ','Focus · break in '):T('استراحت · ','Break · '))+clock(left).slice(3);
   }
   function paint(){
     page.dir=en()?'ltr':'rtl';
@@ -1886,11 +1886,12 @@ body.focusing #roomPage{display:none}
     form.nick.placeholder=T('اسم مستعار','Nickname');form.sub.placeholder=T('چه درسی؟','Subject');form.goal.placeholder=T('هدف این جلسه، مثلاً ۲۰ تست حد','Goal for this session');
     form.querySelector('button').textContent=T('ورود و روشن‌کردن پنجره‌ام','Join and light my window');
     form.hidden=!!mine||(!!code&&!info);q('.mine').hidden=!mine;q('.leave').textContent=T('پایان جلسه','End session');
+    const on=localStorage.getItem('fn-pomo')==='1';q('.pomo').setAttribute('aria-checked',on);q('.pomo').textContent=T('پومودورو (۲۵ + ۵): ','Pomodoro (25 + 5): ')+(on?T('روشن','On'):T('خاموش','Off'));
     q('.goal').textContent=mine?.goal?'🎯 '+mine.goal:'';
     const cabin=q('.cabin');cabin.innerHTML='';
-    for(let i=0;i<Math.max(8,people.length);i++){
+    for(let i=0;i<people.length+1;i++){
       const p=people[i],w=document.createElement('div');w.className='win'+(p?'':' empty');w.innerHTML='<i></i><span></span>';
-      w.firstChild.textContent=p?[...p.nickname][0]:'·';w.lastChild.textContent=p?p.nickname:'';cabin.appendChild(w);
+      w.firstChild.textContent=p?[...p.nickname][0]:'+';w.lastChild.textContent=p?p.nickname:T('جای خالی','Open');cabin.appendChild(w);
     }
     q('.count').textContent=failed?T('اتصال به اتاق برقرار نشد.','Could not reach the room.'):people.length?num(people.length)+T(' پنجره روشن است',' windows are lit'):T('کلبه خاموش است؛ اولین چراغ را روشن کن.','The cabin is dark. Light the first window.');
     const list=q('.list');list.innerHTML='';
@@ -1901,6 +1902,7 @@ body.focusing #roomPage{display:none}
   }
   async function refresh(){
     if(!sb||!window.UID)return;
+    if(!mine&&!resumed&&(resumed=true))await sb.rpc('room_ping').then(r=>{if(r.data===true)return sb.rpc('room_list').then(x=>{if(!x.data?.some(p=>p.me))code=localStorage.getItem('fn-room-in')||null})});
     const c=code;
     const [a,b]=await Promise.all([sb.rpc('room_list',{p_code:c}),c?sb.rpc('room_info',{p_code:c}):Promise.resolve({data:null})]);
     if(c!==code)return;
@@ -1910,6 +1912,7 @@ body.focusing #roomPage{display:none}
   }
   const enter=c=>{code=c;info=null;people=[];mine=null;paint();refresh()};
   q('.pub').onclick=()=>enter(null);
+  q('.pomo').onclick=()=>{localStorage.setItem('fn-pomo',localStorage.getItem('fn-pomo')==='1'?'0':'1');paint()};
   q('.new').onclick=async()=>{
     const name=form.nick.value.trim();
     const {data,error}=await sb.rpc('room_create',{p_name:(name.length>1?name:T('دوستان','Friends')).slice(0,20)+T(' · اتاق',' room')});
@@ -1924,7 +1927,7 @@ body.focusing #roomPage{display:none}
     const {error}=await sb.rpc('room_join',{p_nickname:form.nick.value,p_subject:form.sub.value,p_code:code,p_goal:form.goal.value});
     b.disabled=false;
     if(error)return toast(error.code==='23505'?T('این اسم مستعار گرفته شده؛ خطا','Nickname taken (error)'):T('ورود ناموفق بود','Could not join'));
-    localStorage.setItem('fn-nick',form.nick.value);
+    localStorage.setItem('fn-nick',form.nick.value);localStorage.setItem('fn-room-in',code||'');
     try{lock=await navigator.wakeLock?.request('screen')}catch{}
     await refresh();
   });
