@@ -1823,5 +1823,91 @@ body.focusing #todoPage{display:none}
   let n=0;const t=setInterval(()=>{paint();if(window.ACCESS_EXPIRES||++n>20)clearInterval(t)},500);
 })();
 </script>
+<!-- اتاق مطالعه‌ی همگانی -->
+<style>
+#roomPage{position:fixed;inset:0;z-index:56;overflow-y:auto;padding:calc(92px + env(safe-area-inset-top,0px)) 16px 130px;color:#eef6ff;background:linear-gradient(rgba(6,19,42,.82),rgba(6,19,42,.93)),#0a192f url('assets/Background.png') center/cover}
+#roomPage[hidden]{display:none}
+#roomPage>div{max-width:560px;margin:auto}
+#roomPage h2{font-size:22px;margin:14px 0 4px}
+#roomPage p{font-size:13px;color:#c4d8f5;margin:0 0 14px}
+#roomPage .g,#desk .room{border-radius:22px;padding:15px;margin-bottom:10px;background:linear-gradient(160deg,rgba(215,240,255,.14),rgba(190,227,255,.05));border:1px solid rgba(200,232,255,.3)}
+#roomPage input{width:100%;min-height:48px;margin-bottom:10px;padding:0 14px;border-radius:14px;font:inherit;color:#fff;background:rgba(190,227,255,.08);border:1px solid rgba(200,232,255,.32)}
+#roomPage button{font:inherit;min-height:48px;padding:0 20px;border-radius:14px;cursor:pointer;color:#eef6ff;background:rgba(190,227,255,.08);border:1px solid rgba(200,232,255,.32)}
+#roomPage .main{width:100%;font-weight:800;border:0;color:#08162b;background:linear-gradient(145deg,#e4f4ff,#6fb2f5)}
+#roomPage .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#roomPage .row b,#roomPage .row small{display:block;overflow-wrap:anywhere}
+#roomPage .row small{color:#bdd0ea;font-size:12px}
+#roomPage time{font-size:18px;font-weight:800;direction:ltr;font-variant-numeric:tabular-nums}
+#roomPage .me{border-color:#bfe3ff;box-shadow:inset 0 0 18px rgba(140,195,255,.3)}
+#desk .room{display:flex;justify-content:space-between;width:100%;font:inherit;color:#eef6ff;cursor:pointer;text-align:start}
+body.focusing #roomPage{display:none}
+</style>
+<script>
+(()=>{
+  const en=()=>(localStorage.getItem('lang')||'en')==='en',T=(fa,e)=>en()?e:fa,num=n=>n.toLocaleString(en()?'en-US':'fa-IR');
+  const page=document.createElement('section');page.id='roomPage';page.hidden=true;
+  page.innerHTML='<div><button type="button" class="back"></button><h2></h2><p></p><form class="g"><input name="nick" minlength="2" maxlength="20" required autocomplete="off"><input name="sub" maxlength="40" autocomplete="off"><button type="submit" class="main"></button></form><button type="button" class="g leave" style="width:100%" hidden></button><p class="count"></p><div class="list"></div></div>';
+  document.body.appendChild(page);
+  const $p=q=>page.querySelector(q),form=$p('form'),list=$p('.list');
+  let people=[],fetched=0,joined=false,failed=false;
+  const clock=s=>[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':');
+  function paint(){
+    page.dir=en()?'ltr':'rtl';
+    $p('.back').textContent=T('→ بازگشت به میز کار','← Back to desk');
+    $p('h2').textContent=T('اتاق مطالعه','Study room');
+    $p('p').textContent=T('کنار بقیه درس بخوان. فقط اسم مستعار و درست دیده می‌شود.','Study alongside others. Only your nickname and subject are shown.');
+    form.nick.placeholder=T('اسم مستعار','Nickname');form.sub.placeholder=T('چه درسی می‌خوانی؟ (اختیاری)','What are you studying? (optional)');
+    $p('.main').textContent=T('ورود و شروع تایمر','Join and start timer');
+    $p('.leave').textContent=T('خروج از اتاق','Leave the room');
+    form.hidden=joined;$p('.leave').hidden=!joined;
+    $p('.count').textContent=failed?T('اتصال به اتاق برقرار نشد.','Could not reach the room.'):people.length?num(people.length)+T(' نفر در حال مطالعه',' studying now'):T('فعلاً کسی در اتاق نیست؛ تو اولین نفر باش.','No one is here yet. Be the first.');
+    list.innerHTML='';
+    people.forEach(x=>{
+      const d=document.createElement('div');d.className='g row'+(x.me?' me':'');d.innerHTML='<span><b></b><small></small></span><time></time>';
+      d.querySelector('b').textContent=x.nickname;d.querySelector('small').textContent=x.subject||T('مطالعه','Studying');
+      d.querySelector('time').dataset.base=x.seconds;list.appendChild(d);
+    });
+    tick();
+  }
+  const tick=()=>list.querySelectorAll('time').forEach(t=>t.textContent=clock(+t.dataset.base+Math.floor((Date.now()-fetched)/1000)));
+  async function refresh(){
+    if(!sb||!window.UID)return;
+    const {data,error}=await sb.rpc('room_list');
+    failed=!!error;
+    if(!error){people=Array.isArray(data)?data:[];fetched=Date.now();joined=people.some(x=>x.me)}
+    paint();deskCard();
+  }
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();const b=$p('.main');b.disabled=true;
+    const {error}=await sb.rpc('room_join',{p_nickname:form.nick.value,p_subject:form.sub.value});
+    b.disabled=false;
+    if(error)return toast(error.code==='23505'?T('این اسم مستعار گرفته شده؛ خطا','Nickname taken (error)'):T('ورود ناموفق بود','Could not join'));
+    localStorage.setItem('fn-nick',form.nick.value);await refresh();
+  });
+  $p('.leave').onclick=async()=>{const {error}=await sb.rpc('room_leave');if(error)return toast(T('خروج ناموفق بود','Could not leave'));await refresh()};
+  const close=()=>{page.hidden=true};
+  const open=()=>{window.fnTodo?.close();form.nick.value=form.nick.value||localStorage.getItem('fn-nick')||'';page.hidden=false;page.scrollTop=0;paint();refresh()};
+  $p('.back').onclick=close;
+  document.getElementById('bnav').addEventListener('click',close);
+  addEventListener('fn-todo',()=>{if(window.fnTodo.isOpen())close()});
+  function deskCard(){
+    const desk=document.getElementById('desk');if(!desk)return;
+    let b=desk.querySelector('.room');
+    if(!b){b=document.createElement('button');b.type='button';b.className='room';b.innerHTML='<b></b><span></span>';b.onclick=open;desk.appendChild(b)}
+    const a=T('اتاق مطالعه','Study room'),c=people.length?num(people.length)+T(' نفر آنلاین',' online'):T('ورود','Join');
+    if(b.firstChild.textContent!==a)b.firstChild.textContent=a;
+    if(b.lastChild.textContent!==c)b.lastChild.textContent=c;
+  }
+  const desk=document.getElementById('desk');
+  if(desk)new MutationObserver(deskCard).observe(desk,{childList:true});
+  setInterval(()=>{if(!page.hidden)tick()},1000);
+  setInterval(async()=>{if(joined){const {data,error}=await sb.rpc('room_ping');if(!error&&data===false){joined=false;refresh()}}},30000);
+  setInterval(()=>{if(!page.hidden&&!document.hidden)refresh()},15000);
+  document.addEventListener('visibilitychange',async()=>{if(!document.hidden){if(joined)await sb.rpc('room_ping');refresh()}});
+  document.addEventListener('click',e=>{if(e.target.closest('.fn-out')&&joined)sb.rpc('room_leave').then(()=>{},()=>{})},true);
+  new MutationObserver(()=>{paint();deskCard()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  addEventListener('fn-auth',refresh);deskCard();refresh();
+})();
+</script>
 </body>
 </html>
